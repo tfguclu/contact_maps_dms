@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RAD_ANTMA_Tsuboyama_2023_2CJJ",
+  "pdb": "2CJJ",
+  "L": 63,
+  "wt_edges": 102,
+  "wt_contact_sat_67": 0.98,
+  "wt_cb_d_mae": 0.494,
+  "best_step": 59,
+  "opt_loss": 0.0475,
+  "eval_loss": 0.0474,
+  "plddt": 0.961,
+  "ptm": 0.792,
+  "time_s": 71.8
+}

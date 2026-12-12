@@ -1,0 +1,14 @@
+{
+  "DMS_id": "CBX4_HUMAN_Tsuboyama_2023_2K28",
+  "pdb": "2K28",
+  "L": 60,
+  "wt_edges": 80,
+  "wt_contact_sat_67": 0.963,
+  "wt_cb_d_mae": 0.963,
+  "best_step": 59,
+  "opt_loss": 0.0865,
+  "eval_loss": 0.0865,
+  "plddt": 0.931,
+  "ptm": 0.755,
+  "time_s": 72.2
+}

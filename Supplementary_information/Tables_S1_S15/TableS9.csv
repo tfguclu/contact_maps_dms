@@ -1,0 +1,13 @@
+Method / stage,Edits,Targets,"Requested edits, total (median)",Needed,Newly satisfied (pooled),"Still satisfied after release, pooled (mean)","Strain, median (kcal/mol)","pLDDT, median","Off-target changes, median","Cα RMSD from control, median (Å)"
+"MuMi, under restraint",Mutated-position,Real,"3,794 (5)","3,528","2,501 (70.9%)",—,77.1,—,15,0.474
+"MuMi, under restraint",Mutated-position,Shuffled,"3,254 (4)","2,987","2,288 (76.6%)",—,56.1,—,14,0.416
+"MuMi, under restraint",First-shell,Real,"3,843 (5)","3,530","2,689 (76.2%)",—,59.1,—,12,0.400
+"MuMi, under restraint",First-shell,Shuffled,"3,534 (4)","3,242","2,568 (79.2%)",—,56.1,—,14,0.422
+"MuMi, after release",Mutated-position,Real,"3,794 (5)","3,477",483 (13.9%),20.6% (19.9%),8.7,—,11,0.372
+"MuMi, after release",Mutated-position,Shuffled,"3,254 (4)","2,931",388 (13.2%),18.3% (16.9%),7.8,—,13,0.399
+"MuMi, after release",First-shell,Real,"3,843 (5)","3,473",544 (15.7%),21.5% (19.9%),6.6,—,10,0.334
+"MuMi, after release",First-shell,Shuffled,"3,534 (4)","3,176",510 (16.1%),21.1% (17.9%),8.4,—,12,0.402
+AF2,Mutated-position,Real,"3,794 (5)","3,649","3,443 (94.4%)",—,—,0.705,41,2.731
+AF2,Mutated-position,Shuffled,"3,254 (4)","3,107","3,040 (97.8%)",—,—,0.746,36,2.412
+AF2,First-shell,Real,"3,843 (5)","3,685","3,486 (94.6%)",—,—,0.734,37,2.509
+AF2,First-shell,Shuffled,"3,534 (4)","3,380","3,301 (97.7%)",—,—,0.748,35,2.397

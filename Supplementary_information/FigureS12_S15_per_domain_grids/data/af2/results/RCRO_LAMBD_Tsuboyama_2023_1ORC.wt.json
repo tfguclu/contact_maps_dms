@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+  "pdb": "1ORC",
+  "L": 64,
+  "wt_edges": 116,
+  "wt_contact_sat_67": 0.991,
+  "wt_cb_d_mae": 0.357,
+  "best_step": 59,
+  "opt_loss": 0.0297,
+  "eval_loss": 0.0297,
+  "plddt": 0.977,
+  "ptm": 0.821,
+  "time_s": 73.2
+}

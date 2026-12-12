@@ -1,0 +1,302 @@
+{
+ "pdb": "1TUD",
+ "DMS_id": "SPTN1_CHICK_Tsuboyama_2023_1TUD",
+ "N": 60,
+ "n_wt_edges": 106,
+ "category": "step4a_reached",
+ "mutation_1idx": "L21E",
+ "res_0idx": 20,
+ "y_exp": 1.1274,
+ "y_shuffled": 0.6844,
+ "s2": 1.9628,
+ "steps": {
+  "step3": {
+   "score": 1.4588,
+   "reached": false,
+   "strain": 7.76,
+   "n_edges": 105,
+   "n_broken": 4,
+   "n_formed": 3,
+   "broken": [
+    [
+     12,
+     20,
+     4.55,
+     "site"
+    ],
+    [
+     20,
+     42,
+     5.73,
+     "site"
+    ],
+    [
+     20,
+     44,
+     6.56,
+     "site"
+    ],
+    [
+     20,
+     45,
+     6.22,
+     "site"
+    ]
+   ],
+   "formed": [
+    [
+     10,
+     20,
+     9.67,
+     "site"
+    ],
+    [
+     11,
+     20,
+     7.64,
+     "site"
+    ],
+    [
+     18,
+     20,
+     6.76,
+     "site"
+    ]
+   ]
+  },
+  "step4a": {
+   "score": 1.2156,
+   "reached": true,
+   "strain": 1.222,
+   "n_edges": 107,
+   "n_broken": 2,
+   "n_formed": 3,
+   "broken": [
+    [
+     20,
+     44,
+     6.56,
+     "site"
+    ],
+    [
+     20,
+     45,
+     6.22,
+     "site"
+    ]
+   ],
+   "formed": [
+    [
+     11,
+     20,
+     7.64,
+     "site"
+    ],
+    [
+     18,
+     20,
+     6.76,
+     "site"
+    ],
+    [
+     12,
+     42,
+     7.84,
+     "shell"
+    ]
+   ]
+  },
+  "step4b": {
+   "score": 1.2156,
+   "reached": true,
+   "strain": 0.143,
+   "n_edges": 107,
+   "n_broken": 2,
+   "n_formed": 3,
+   "broken": [
+    [
+     20,
+     44,
+     6.56,
+     "site"
+    ],
+    [
+     43,
+     57,
+     6.47,
+     "shell"
+    ]
+   ],
+   "formed": [
+    [
+     18,
+     20,
+     6.76,
+     "site"
+    ],
+    [
+     9,
+     43,
+     6.96,
+     "shell"
+    ],
+    [
+     40,
+     42,
+     7.08,
+     "shell"
+    ]
+   ]
+  },
+  "step3_shuf": {
+   "score": 1.4588,
+   "reached": false,
+   "strain": 7.76,
+   "n_edges": 105,
+   "n_broken": 4,
+   "n_formed": 3,
+   "broken": [
+    [
+     12,
+     20,
+     4.55,
+     "site"
+    ],
+    [
+     20,
+     42,
+     5.73,
+     "site"
+    ],
+    [
+     20,
+     44,
+     6.56,
+     "site"
+    ],
+    [
+     20,
+     45,
+     6.22,
+     "site"
+    ]
+   ],
+   "formed": [
+    [
+     10,
+     20,
+     9.67,
+     "site"
+    ],
+    [
+     11,
+     20,
+     7.64,
+     "site"
+    ],
+    [
+     18,
+     20,
+     6.76,
+     "site"
+    ]
+   ]
+  },
+  "step4a_shuf": {
+   "score": 0.7531,
+   "reached": true,
+   "strain": 2.86,
+   "n_edges": 107,
+   "n_broken": 2,
+   "n_formed": 3,
+   "broken": [
+    [
+     20,
+     44,
+     6.56,
+     "site"
+    ],
+    [
+     20,
+     45,
+     6.22,
+     "site"
+    ]
+   ],
+   "formed": [
+    [
+     18,
+     20,
+     6.76,
+     "site"
+    ],
+    [
+     12,
+     42,
+     7.84,
+     "shell"
+    ],
+    [
+     12,
+     45,
+     8.74,
+     "shell"
+    ]
+   ]
+  },
+  "step4b_shuf": {
+   "score": 0.765,
+   "reached": true,
+   "strain": 0.383,
+   "n_edges": 107,
+   "n_broken": 3,
+   "n_formed": 4,
+   "broken": [
+    [
+     20,
+     44,
+     6.56,
+     "site"
+    ],
+    [
+     13,
+     15,
+     6.4,
+     "shell"
+    ],
+    [
+     43,
+     57,
+     6.47,
+     "shell"
+    ]
+   ],
+   "formed": [
+    [
+     18,
+     20,
+     6.76,
+     "site"
+    ],
+    [
+     9,
+     43,
+     6.96,
+     "shell"
+    ],
+    [
+     9,
+     56,
+     7.32,
+     "shell"
+    ],
+    [
+     40,
+     42,
+     7.08,
+     "shell"
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SPA_STAAU_Tsuboyama_2023_1LP1",
+  "pdb": "1LP1",
+  "L": 55,
+  "wt_edges": 112,
+  "wt_contact_sat_67": 0.964,
+  "wt_cb_d_mae": 0.329,
+  "best_step": 59,
+  "opt_loss": 0.0273,
+  "eval_loss": 0.0273,
+  "plddt": 0.98,
+  "ptm": 0.809,
+  "time_s": 72.7
+}

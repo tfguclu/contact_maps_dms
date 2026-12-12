@@ -1,0 +1,6 @@
+Table,Source,Derivation,Fitted to ΔΔG?
+MJ,"Miyazawa & Jernigan 1999 (MIYS990106, Table V)4","Relative contact energies (varepsilon_ij - varepsilon_rr, retaining water-to-protein transfer, used as tabulated)",No
+BT,Betancourt & Thirumalai 1999 (BETM990101)20,MJ scheme with Thr as reference state,No
+RRCE20,"Anishchenko, Kundrotas & Vakser 201821","Potts-model couplings fitted to native sequences (centroids, 7.8 Å)",No
+ZK,Zhang & Kim 2000 (ZHAC000101–106)6,"Six 20 × 20 matrices, one per pair of minimal-DSSP3 secondary-structure states (helix, strand, coil)",No
+Fitted,"This work, after Khatun, Khare & Dokholyan 200422","Symmetric 20 × 20 ridge matrix on the 65,887 ΔΔG values","Yes (all-data fit for rewiring, nested cross-validation for prediction)"

@@ -1,0 +1,4 @@
+Method / stage,lDDT loss vs. requested edits,lDDT loss vs. measured ΔΔG,Requested edits vs. measured ΔΔG
+Contact-guided AF2,0.794,0.492,0.587
+"Restrained MuMi, under restraint",0.883,0.523,0.587
+"Restrained MuMi, after release",0.794,0.469,0.587

@@ -1,0 +1,9 @@
+Descriptor (mutant vs. minimised WT),"Median [10th, 90th percentile]",Domain-median r with ΔΔG
+Cα RMSD,"0.81 Å [0.63, 1.05]",+0.013
+"Whole-protein lDDT loss (1 − lDDT; lDDT 0.909 [0.859, 0.944])","0.091 [0.056, 0.141]",+0.104 (loss)
+Local lDDT within 10 Å / >12 Å away (raw lDDT),0.901 / 0.902,+0.041 (local loss)
+ΔH-bonds total / at mutated position / backbone,−1 / 0 / 0,+0.005 / +0.075 / −0.077
+ΔRSA (relative solvent accessibility) of mutated position,"+0.02 [−0.13, +0.19]",+0.009
+"Static WT RSA at mutated position (burial, not a difference)","0.40 [0.06, 0.69]",−0.468
+Six protein-only GBIS energy terms (LODO linear fit),—,0.184
+MJ contacts vs. minimised WT (mutated-position / whole-protein score),"17 changed contacts [11, 26]",0.431 ± 0.149 / 0.342 ± 0.122

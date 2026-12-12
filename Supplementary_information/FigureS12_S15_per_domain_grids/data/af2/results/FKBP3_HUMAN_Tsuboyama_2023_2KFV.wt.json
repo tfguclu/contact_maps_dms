@@ -1,0 +1,14 @@
+{
+  "DMS_id": "FKBP3_HUMAN_Tsuboyama_2023_2KFV",
+  "pdb": "2KFV",
+  "L": 73,
+  "wt_edges": 132,
+  "wt_contact_sat_67": 0.932,
+  "wt_cb_d_mae": 0.798,
+  "best_step": 59,
+  "opt_loss": 0.236,
+  "eval_loss": 0.2367,
+  "plddt": 0.862,
+  "ptm": 0.67,
+  "time_s": 76.9
+}

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "BCHB_CHLTE_Tsuboyama_2023_2KRU",
+  "pdb": "2KRU",
+  "L": 63,
+  "wt_edges": 111,
+  "wt_contact_sat_67": 0.964,
+  "wt_cb_d_mae": 1.662,
+  "best_step": 59,
+  "opt_loss": 0.0831,
+  "eval_loss": 0.0829,
+  "plddt": 0.925,
+  "ptm": 0.733,
+  "time_s": 73.0
+}

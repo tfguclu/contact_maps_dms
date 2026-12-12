@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SPG2_STRSG_Tsuboyama_2023_5UBS",
+  "pdb": "5UBS",
+  "L": 56,
+  "wt_edges": 84,
+  "wt_contact_sat_67": 0.81,
+  "wt_cb_d_mae": 1.014,
+  "best_step": 59,
+  "opt_loss": 0.3501,
+  "eval_loss": 0.3526,
+  "plddt": 0.931,
+  "ptm": 0.716,
+  "time_s": 71.2
+}

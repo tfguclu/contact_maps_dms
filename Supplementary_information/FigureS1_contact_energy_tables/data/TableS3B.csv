@@ -1,0 +1,6 @@
+Contact table,Fitted to ΔΔG?,Per-domain scatter,"MAE, rigid network → mutated-position (kcal/mol)","MAE, extended-shell (kcal/mol)",Breaks / formations per mutant,"Edits, first-shell / extended-shell",SD of static-score r,"SD of r, mutated-position / first-shell / extended-shell",Mutated-position median spring cost
+Miyazawa–Jernigan (MIYS990106),No,Figure S2,0.89 → 0.30,0.06,1.46 / 2.83,1 / 5,0.144 / 0.106 / 0.132,0.066 / 0.049 / 0.005,3.74
+Betancourt–Thirumalai (BETM990101),No,Figure S3,0.86 → 0.25,0.06,1.21 / 2.48,1 / 4,0.137 / 0.105 / 0.129,0.050 / 0.038 / 0.007,1.54
+Anishchenko RRCE20 (Potts),No,Figure S4,0.87 → 0.30,0.07,1.23 / 3.81,2 / 6,0.135 / 0.099 / 0.129,0.064 / 0.046 / 0.006,5.42
+Zhang–Kim (secondary-structure dependent),No,Figure S5,1.65 → 0.25,0.05,1.48 / 1.84,1 / 3,0.144 / 0.130 / 0.139,0.071 / 0.026 / 0.001,1.78
+"Fitted to the 65,887 ΔΔG values",Yes (in-sample),Figure S6,0.81 → 0.30,0.07,1.27 / 4.03,2 / 8,0.122 / 0.086 / 0.125,0.057 / 0.046 / 0.009,5.49

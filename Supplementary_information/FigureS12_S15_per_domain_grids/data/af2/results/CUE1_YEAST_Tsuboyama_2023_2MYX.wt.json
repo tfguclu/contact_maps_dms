@@ -1,0 +1,14 @@
+{
+  "DMS_id": "CUE1_YEAST_Tsuboyama_2023_2MYX",
+  "pdb": "2MYX",
+  "L": 75,
+  "wt_edges": 113,
+  "wt_contact_sat_67": 0.92,
+  "wt_cb_d_mae": 2.732,
+  "best_step": 59,
+  "opt_loss": 0.1896,
+  "eval_loss": 0.1891,
+  "plddt": 0.83,
+  "ptm": 0.616,
+  "time_s": 75.1
+}

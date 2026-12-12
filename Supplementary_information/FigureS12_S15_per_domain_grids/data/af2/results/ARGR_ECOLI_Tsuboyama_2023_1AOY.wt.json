@@ -1,0 +1,14 @@
+{
+  "DMS_id": "ARGR_ECOLI_Tsuboyama_2023_1AOY",
+  "pdb": "1AOY",
+  "L": 78,
+  "wt_edges": 132,
+  "wt_contact_sat_67": 0.856,
+  "wt_cb_d_mae": 1.171,
+  "best_step": 59,
+  "opt_loss": 0.3207,
+  "eval_loss": 0.3215,
+  "plddt": 0.817,
+  "ptm": 0.661,
+  "time_s": 77.3
+}

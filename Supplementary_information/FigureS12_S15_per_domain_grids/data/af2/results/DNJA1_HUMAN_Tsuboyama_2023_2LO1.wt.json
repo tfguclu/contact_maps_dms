@@ -1,0 +1,14 @@
+{
+  "DMS_id": "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+  "pdb": "2LO1",
+  "L": 71,
+  "wt_edges": 123,
+  "wt_contact_sat_67": 0.902,
+  "wt_cb_d_mae": 1.034,
+  "best_step": 59,
+  "opt_loss": 0.07,
+  "eval_loss": 0.0701,
+  "plddt": 0.94,
+  "ptm": 0.784,
+  "time_s": 76.3
+}

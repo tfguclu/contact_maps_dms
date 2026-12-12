@@ -1,0 +1,14 @@
+{
+  "DMS_id": "UBE4B_HUMAN_Tsuboyama_2023_3L1X",
+  "pdb": "3L1X",
+  "L": 75,
+  "wt_edges": 135,
+  "wt_contact_sat_67": 0.956,
+  "wt_cb_d_mae": 0.343,
+  "best_step": 59,
+  "opt_loss": 0.0627,
+  "eval_loss": 0.0631,
+  "plddt": 0.949,
+  "ptm": 0.789,
+  "time_s": 77.4
+}

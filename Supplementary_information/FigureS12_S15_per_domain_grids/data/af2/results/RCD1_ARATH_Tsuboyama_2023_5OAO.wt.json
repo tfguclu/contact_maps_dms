@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RCD1_ARATH_Tsuboyama_2023_5OAO",
+  "pdb": "5OAO",
+  "L": 73,
+  "wt_edges": 115,
+  "wt_contact_sat_67": 0.913,
+  "wt_cb_d_mae": 2.404,
+  "best_step": 59,
+  "opt_loss": 0.3459,
+  "eval_loss": 0.3479,
+  "plddt": 0.871,
+  "ptm": 0.687,
+  "time_s": 75.1
+}

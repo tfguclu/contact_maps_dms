@@ -1,0 +1,14 @@
+{
+  "DMS_id": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+  "pdb": "1O6X",
+  "L": 81,
+  "wt_edges": 134,
+  "wt_contact_sat_67": 0.806,
+  "wt_cb_d_mae": 2.065,
+  "best_step": 59,
+  "opt_loss": 0.6742,
+  "eval_loss": 0.6737,
+  "plddt": 0.853,
+  "ptm": 0.73,
+  "time_s": 78.4
+}

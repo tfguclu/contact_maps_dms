@@ -1,0 +1,1186 @@
+============================================================
+DIFF: contact_to_structure_mumi/full_mumi_k200/scripts/cts_restraints.py -> contact_to_structure_mumi/full_mumi_k200/scripts/cts_restraints_shuf640.py
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/cts_restraints.py	2026-12-04 23:30:57
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/cts_restraints_shuf640.py	2026-12-10 08:19:25
+@@ -1,27 +1,20 @@
+ #!/usr/bin/env python3
+-"""Prepare restraint PDBs, Colvars walls, and dedup plan for one system of a 64-domain run.
++"""Prepare restraint PDBs, Colvars walls, and dedup plan for one system of the 640-mutant shuffle control.
+ 
+-Builds exact Step 3 / Step 4a target contact maps on the fly from inputs/step4a/<DMS_id>.csv
+-and inputs/invnet/<DMS_id>.npz (zero pre-generated .npy map files on GPFS). Uses stdlib + numpy
+-only (no pandas import overhead).
++Copied from cts_restraints.py without modifying the original. Adds --step4a-dir and supports
++variants step3_shuf / step4a_shuf with identical restraint geometry, cutoffs, and deduplication.
+ 
+-Restraints (identical to the 6-domain opt_set protocol, direct at k_edit = 200):
++Restraints (identical to full_mumi_k200 at k_edit = 200):
+     form   (WT 0 -> target 1)                      upper wall at 6.5 A   (k = k_edit)
+     break  (WT 1 -> target 0)                      lower wall at 7.2 A   (k = k_edit)
+     keep   (WT 1, target 1)                        upper wall at 6.7 A   (k = k_keep)
+     absent (WT 0, target 0, crystal d <= 9.5 A)    lower wall at 6.7 A   (k = k_keep)
+     bb.pdb (protein N, CA, C, O)                   harmonic k = k_bb to crystal
+ 
+-Writes under SYSDIR:
+-    fixed.pdb                                      B = 1 on protein atoms (min0)
+-    bb.pdb                                         B = k_bb on protein N, CA, C, O (min1/min2)
+-    plan.tsv                                       variant  action(run|copy)  source_variant
+-    runs/<variant>/k<NNN>/colvars.in               (for cage, step3, step4a)
+-    runs/<variant>/k<NNN>/restraints.summary       (for every variant)
+-
+ Usage:
+-    cts_restraints.py DMS_ID SYSTEM SYSDIR [--variants "free cage step3 step4a"]
+-                      [--k-edit 200] [--k-keep 2] [--k-bb 1]
++    cts_restraints_shuf640.py DMS_ID SYSTEM SYSDIR [--step4a-dir DIR]
++                              [--variants "step3_shuf step4a_shuf"]
++                              [--k-edit 200] [--k-keep 2] [--k-bb 1]
+ """
+ import argparse
+ import csv
+@@ -67,13 +60,13 @@
+     t = wt_cmap.copy()
+     if variant == 'cage':
+         return t
+-    if variant == 'step3':
++    if variant in ('step3', 'step3_shuf'):
+         for j in parse_site_list(row.get('broken', '')):
+             t[res_i, j] = t[j, res_i] = 0
+         for j in parse_site_list(row.get('formed', '')):
+             t[res_i, j] = t[j, res_i] = 1
+         return t
+-    if variant == 'step4a':
++    if variant in ('step4a', 'step4a_shuf'):
+         for j in parse_site_list(row.get('broken4', '')):
+             t[res_i, j] = t[j, res_i] = 0
+         for j in parse_site_list(row.get('formed4', '')):
+@@ -111,7 +104,9 @@
+     ap.add_argument('did', help='DMS_id (e.g. SPTN1_CHICK_Tsuboyama_2023_1TUD)')
+     ap.add_argument('system', help='protein_wt or protein_res<resid>_<MUT3>_mutated')
+     ap.add_argument('sysdir', help='system working directory containing <system>_autopsf_wb_ionized.pdb')
+-    ap.add_argument('--variants', default='free cage step3 step4a')
++    ap.add_argument('--step4a-dir', default=os.path.join(ROOT, 'inputs', 'step4a'),
++                    help='directory holding <DMS_id>.csv target contact maps')
++    ap.add_argument('--variants', default='step3_shuf step4a_shuf')
+     ap.add_argument('--k-edit', type=float, default=200.0)
+     ap.add_argument('--k-keep', type=float, default=2.0)
+     ap.add_argument('--k-bb', type=float, default=1.0)
+@@ -142,7 +137,7 @@
+         res_i = int(m.group(1)) - 1
+         mut1 = AA3to1[m.group(2)]
+         wt1_expected = AA[int(seq[res_i])]
+-        csv_path = os.path.join(ROOT, 'inputs', 'step4a', a.did + '.csv')
++        csv_path = os.path.join(a.step4a_dir, a.did + '.csv')
+         with open(csv_path, newline='') as f:
+             for r in csv.DictReader(f):
+                 if int(r['res']) == res_i and r['mut'] == mut1:
+@@ -152,7 +147,7 @@
+                     break
+         if mut_row is None:
+             sys.exit(f'{a.did}/{a.system}: (res={res_i}, mut={mut1}) not found in {csv_path}')
+-        sys_vars = [v for v in want if v in ('free', 'cage', 'step3', 'step4a')]
++        sys_vars = [v for v in want if v in ('free', 'cage', 'step3', 'step4a', 'step3_shuf', 'step4a_shuf')]
+ 
+     # Parse solvated PDB for 1-based atom indices
+     solv = os.path.join(a.sysdir, f'{a.system}_autopsf_wb_ionized.pdb')
+@@ -195,9 +190,9 @@
+         target = build_target_map(wt_cmap, res_i, mut_row, v)
+         t_u = target[iu].astype(bool)
+         groups = {
+-            'form':   (np.where(~w_u & t_u)[0],                      'upper', FORM_WALL,   a.k_edit),
+-            'break':  (np.where(w_u & ~t_u)[0],                      'lower', BREAK_WALL,  a.k_edit),
+-            'keep':   (np.where(w_u & t_u)[0],                       'upper', KEEP_WALL,   a.k_keep),
++            'form':   (np.where(~w_u & t_u)[0],                        'upper', FORM_WALL,   a.k_edit),
++            'break':  (np.where(w_u & ~t_u)[0],                        'lower', BREAK_WALL,  a.k_edit),
++            'keep':   (np.where(w_u & t_u)[0],                         'upper', KEEP_WALL,   a.k_keep),
+             'absent': (np.where(~w_u & ~t_u & (d_u <= ABSENT_MAX))[0], 'lower', ABSENT_WALL, a.k_keep),
+         }
+ 
+============================================================
+DIFF: contact_to_structure_mumi/full_mumi_k200/scripts/run_system.sh -> contact_to_structure_mumi/full_mumi_k200/scripts/run_system_shuf640.sh
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/run_system.sh	2026-12-04 23:32:30
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/run_system_shuf640.sh	2026-12-10 08:19:25
+@@ -1,17 +1,14 @@
+ #!/bin/bash
+-# One system (protein_wt or protein_res<R>_<MUT3>_mutated) through free/cage/step3/step4a directly at K_EDIT=200.
++# One system through step3_shuf / step4a_shuf directly at K_EDIT=200 (640-mutant shuffle control).
++# Copied from run_system.sh without modifying the original; uses cts_restraints_shuf640.py and STEP4A_DIR.
+ #
+-#   min0  solvent relaxation, protein fixed                (2,000 steps, shared across all variants)
++#   min0  solvent relaxation, protein fixed                (2,000 steps, shared across both shuffled variants)
+ #   min1  backbone restrained (K_BB=1) + Colvars (K_EDIT=200, K_KEEP=2)  (10,000 steps)
+ #   min2  Colvars off, backbone restraint x0.1             (5,000 steps; persistence test)
+ #
+-# Automatic exact dedup via plan.tsv (written by cts_restraints.py):
+-#   - protein_wt: runs free and cage only
+-#   - zero-edit mutants (~10%): step3 and step4a copy cage
+-#   - step3 == step4a mutants (~66%): step4a copies step3
+-#
+-# Immediately removes large solvated/log files once a system finishes cleanly, keeping GPFS inodes low.
+-# Needs: SCRIPTS, TOPPAR, NAMD_CMD, PY. Usage: run_system.sh DMS_ID SYSTEM_DIR
++# Automatic exact dedup via plan.tsv: when step4a_shuf == step3_shuf (~401/640), step4a_shuf copies step3_shuf.
++# Does NOT rerun free, cage, step3, or step4a.
++# Needs: SCRIPTS, TOPPAR, NAMD_CMD, PY, STEP4A_DIR. Usage: run_system_shuf640.sh DMS_ID SYSTEM_DIR
+ set -u
+ did=$1
+ d=$2
+@@ -20,7 +17,8 @@
+ base=${sys}_autopsf_wb_ionized
+ 
+ : "${PY:=python3}"
+-: "${VARIANTS:=free cage step3 step4a}"
++: "${VARIANTS:=step3_shuf step4a_shuf}"
++: "${STEP4A_DIR:?set STEP4A_DIR to shuffle_control_640/inputs/step4a_shuf1}"
+ : "${K_EDIT:=200}"; : "${K_KEEP:=2}"; : "${K_BB:=1}"; : "${BB_RELEASE:=0.1}"
+ : "${MIN0_STEPS:=2000}"; : "${MIN1_STEPS:=10000}"; : "${MIN2_STEPS:=5000}"
+ 
+@@ -42,7 +40,8 @@
+ }
+ 
+ # ---- Step 1: prepare fixed.pdb, bb.pdb, colvars.in, restraints.summary, and exact dedup plan.tsv ----
+-"$PY" "$SCRIPTS/cts_restraints.py" "$did" "$sys" "$PWD" \
++"$PY" "$SCRIPTS/cts_restraints_shuf640.py" "$did" "$sys" "$PWD" \
++    --step4a-dir "$STEP4A_DIR" \
+     --variants "$VARIANTS" --k-edit "$K_EDIT" --k-keep "$K_KEEP" --k-bb "$K_BB" \
+     > restraints.log 2>&1 || {
+   printf '%s\t-\t%s\trestraints_failed\n' "$sys" "$K_EDIT" > status.tsv
+============================================================
+DIFF: contact_to_structure_mumi/full_mumi_k200/scripts/run_domain.sh -> contact_to_structure_mumi/full_mumi_k200/scripts/run_domain_shuf640.sh
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/run_domain.sh	2026-12-04 23:45:06
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/run_domain_shuf640.sh	2026-12-10 08:19:25
+@@ -1,29 +1,34 @@
+ #!/bin/bash
+-# One domain on one MareNostrum 5 ACC node (80 cores, 4x H100):
+-#   1) Unpack pre-built solvated boxes from $BUILT/<DMS_id>.build.tar.gz (reuses mn5_mumi/built/)
+-#   2) Run every system (protein_wt + all measured single mutants) across 8 NAMD3 GPU-offload workers
+-#      at K_EDIT=200 (direct, no ramp, no shuffles), with automatic exact dedup
+-#   3) Collect <DMS_id>.status.tsv, archive <DMS_id>.structures.tar.gz, run cts_analyze.py -> <DMS_id>.analysis.csv
+-#   4) Clean $WORK/<DMS_id> when 100% ok and CLEAN_WORK=1 so GPFS keeps only 3 files per finished domain
++# One domain (10 selected mutants) of the 640-mutant shuffled Constrained MuMi control on 1 MN5 ACC node:
++#   1) Unpack ONLY the 10 target mutant solvated boxes from $BUILT/<DMS_id>.build.tar.gz
++#   2) Run step3_shuf & step4a_shuf across 8 NAMD3 GPU-offload workers at K_EDIT=200 (exact dedup)
++#   3) Collect <DMS_id>.status.tsv, archive <DMS_id>.structures.tar.gz, extract the 10 mutants'
++#      existing real free/step3/step4a PDBs to $RESULTS/real_ref/<DMS_id>.real_ref.tar.gz,
++#      and run cts_analyze_shuf640.py -> <DMS_id>.analysis.csv (referencing existing free & cage!)
++#   4) Clean $WORK/<DMS_id> when 100% ok and CLEAN_WORK=1
+ #
+-# Usage: run_domain.sh DMS_ID
++# Copied from run_domain.sh without modifying the original.
++# Usage: run_domain_shuf640.sh DMS_ID
+ set -u
+ did=$1
+ : "${ROOT:?set ROOT to the full_mumi_k200 folder}"
+-: "${WORK:=$ROOT/work}"; : "${RESULTS:=$ROOT/results}"; : "${TOPPAR:=$ROOT/toppar}"
+-: "${BUILT:=$ROOT/built}"
++: "${SHUF_DIR:?set SHUF_DIR to shuffle_control_640 folder}"
++: "${WORK:=$ROOT/work_shuf640}"; : "${RESULTS:=$ROOT/results_shuf640}"; : "${ORIG_RESULTS:=$ROOT/results}"
++: "${TOPPAR:=$ROOT/toppar}"; : "${BUILT:=$ROOT/built}"
++: "${STEP4A_DIR:=$SHUF_DIR/inputs/step4a_shuf1}"
++: "${MANIFEST:=$SHUF_DIR/manifest_640.csv}"
+ : "${NCPU:=${SLURM_CPUS_ON_NODE:-80}}"; : "${NGPU:=4}"; : "${NPERGPU:=2}"
+ : "${PPT:=$((NCPU / (NGPU * NPERGPU)))}"
+ : "${NAMD_BIN:=namd3}"
+ : "${PY:=/gpfs/apps/MN5/ACC/MINIFORGE/24.3.0-0/envs/colabfold161/bin/python}"
+ [ -x "$PY" ] || PY=python3
+-"$PY" -c 'import numpy, pandas' 2>/dev/null || { echo "ERROR: $PY lacks numpy/pandas; set PY= to an interpreter that has them" >&2; exit 1; }
++"$PY" -c 'import numpy, pandas' 2>/dev/null || { echo "ERROR: $PY lacks numpy/pandas" >&2; exit 1; }
+ 
+-export SCRIPTS=$ROOT/scripts TOPPAR PY
+-export VARIANTS=${VARIANTS:-"free cage step3 step4a"}
++export SCRIPTS=$ROOT/scripts TOPPAR PY STEP4A_DIR
++export VARIANTS=${VARIANTS:-"step3_shuf step4a_shuf"}
+ export K_EDIT=${K_EDIT:-200} K_KEEP=${K_KEEP:-2} K_BB=${K_BB:-1} BB_RELEASE=${BB_RELEASE:-0.1}
+ export MIN0_STEPS=${MIN0_STEPS:-2000} MIN1_STEPS=${MIN1_STEPS:-10000} MIN2_STEPS=${MIN2_STEPS:-5000}
+-: "${MAX_SYSTEMS:=0}"; : "${ONLY_SYSTEMS:=}"; : "${CLEAN_WORK:=1}"
++: "${CLEAN_WORK:=1}"
+ 
+ k_tag=$(printf 'k%03d' "$K_EDIT")
+ 
+@@ -31,38 +36,66 @@
+          toppar_water_ions_namd.str; do
+   [ -f "$TOPPAR/$f" ] || { echo "ERROR: missing $TOPPAR/$f" >&2; exit 1; }
+ done
+-mkdir -p "$WORK" "$RESULTS"
++[ -f "$STEP4A_DIR/$did.csv" ] || { echo "ERROR: missing $STEP4A_DIR/$did.csv" >&2; exit 1; }
++[ -f "$ORIG_RESULTS/$did.structures.tar.gz" ] || { echo "ERROR: missing $ORIG_RESULTS/$did.structures.tar.gz" >&2; exit 1; }
++[ -f "$ORIG_RESULTS/$did.status.tsv" ] || { echo "ERROR: missing $ORIG_RESULTS/$did.status.tsv" >&2; exit 1; }
++mkdir -p "$WORK" "$RESULTS" "$RESULTS/real_ref"
+ 
+-# Fast-skip already published full domain
+-if [ "$MAX_SYSTEMS" -eq 0 ] && [ -z "$ONLY_SYSTEMS" ] \
+-   && [ -s "$RESULTS/$did.status.tsv" ] && [ -s "$RESULTS/$did.structures.tar.gz" ] && [ -s "$RESULTS/$did.analysis.csv" ]; then
++# Fast-skip already published domain
++if [ -s "$RESULTS/$did.status.tsv" ] && [ -s "$RESULTS/$did.structures.tar.gz" ] \
++   && [ -s "$RESULTS/$did.analysis.csv" ] && [ -s "$RESULTS/real_ref/$did.real_ref.tar.gz" ]; then
+   echo "[$(date)] $did: already complete in $RESULTS, skipping"
+   exit 0
+ fi
+ 
+ D=$WORK/$did
+-if [ ! -d "$D" ]; then
++mkdir -p "$D"
++
++# Determine the exact 10 target system names from step4a_shuf1/<did>.csv
++"$PY" - "$STEP4A_DIR/$did.csv" "$D/want_names.txt" <<'PY'
++import csv, sys
++AA1to3 = dict(
++    A='ALA', R='ARG', N='ASN', D='ASP', C='CYS', Q='GLN', E='GLU', G='GLY', H='HIS', I='ILE',
++    L='LEU', K='LYS', M='MET', F='PHE', P='PRO', S='SER', T='THR', W='TRP', Y='TYR', V='VAL',
++)
++names = []
++with open(sys.argv[1], newline='') as f:
++    for r in csv.DictReader(f):
++        names.append(f"protein_res{int(r['res']) + 1}_{AA1to3[r['mut']]}_mutated")
++names = sorted(set(names))
++with open(sys.argv[2], 'w') as out:
++    out.write('\n'.join(names) + '\n')
++PY
++
++# Unpack ONLY missing target mutant directories from built/<did>.build.tar.gz
++missing_members=()
++while read -r sysname; do
++  [ -n "$sysname" ] || continue
++  if [ ! -s "$D/$sysname/done.flag" ] && [ ! -f "$D/$sysname/${sysname}_autopsf_wb_ionized.pdb" ]; then
++    missing_members+=("$did/$sysname")
++  fi
++done < "$D/want_names.txt"
++
++if [ "${#missing_members[@]}" -gt 0 ]; then
+   [ -f "$BUILT/$did.build.tar.gz" ] || {
+-    echo "ERROR: missing $BUILT/$did.build.tar.gz (point BUILT= to mn5_mumi/built or symlink built/)" >&2
++    echo "ERROR: missing $BUILT/$did.build.tar.gz" >&2
+     exit 1
+   }
+-  echo "[$(date)] $did: unpack $BUILT/$did.build.tar.gz"
+-  tar xzf "$BUILT/$did.build.tar.gz" -C "$WORK" --exclude='._*' --exclude='*/._*' || exit 1
++  echo "[$(date)] $did: unpack ${#missing_members[@]} mutant boxes from $BUILT/$did.build.tar.gz"
++  tar xzf "$BUILT/$did.build.tar.gz" -C "$WORK" --warning=no-unknown-keyword \
++      --exclude='._*' --exclude='*/._*' "${missing_members[@]}" || exit 1
+ fi
+ 
+-# Always put protein_wt first so MAX_SYSTEMS pilots include WT + mutants
+ : > "$D/systems.txt"
+-[ -d "$D/protein_wt" ] && echo "$D/protein_wt" >> "$D/systems.txt"
+-ls -d "$D"/protein_res*_mutated 2>/dev/null | sort >> "$D/systems.txt"
++while read -r sysname; do
++  [ -n "$sysname" ] || continue
++  if [ ! -d "$D/$sysname" ]; then
++    echo "ERROR: $D/$sysname missing after unpack!" >&2
++    exit 1
++  fi
++  echo "$D/$sysname" >> "$D/systems.txt"
++done < "$D/want_names.txt"
+ 
+-if [ -n "$ONLY_SYSTEMS" ]; then
+-  : > "$D/systems.trim"
+-  for want in $ONLY_SYSTEMS; do grep -x ".*/$want" "$D/systems.txt" >> "$D/systems.trim" || true; done
+-  mv "$D/systems.trim" "$D/systems.txt"
+-elif [ "$MAX_SYSTEMS" -gt 0 ]; then
+-  head -n "$MAX_SYSTEMS" "$D/systems.txt" > "$D/systems.trim" && mv "$D/systems.trim" "$D/systems.txt"
+-fi
+-
+ n=$(wc -l < "$D/systems.txt" | tr -d ' ')
+ NW=$((NGPU * NPERGPU))
+ echo "[$(date)] $did: $n systems x [$VARIANTS] @ K_EDIT=$K_EDIT, $NW workers ($NPERGPU/GPU) x $PPT cores"
+@@ -82,7 +115,7 @@
+   ( export NAMD_CMD="$NAMD_BIN +p$PPT +pemap $c0-$c1 +commap $c0 +setcpuaffinity +devices $((k % NGPU))"
+     while read -r sysdir; do
+       [ -n "$sysdir" ] || continue
+-      bash "$SCRIPTS/run_system.sh" "$did" "$sysdir"
++      bash "$SCRIPTS/run_system_shuf640.sh" "$did" "$sysdir"
+     done < "$list" ) &
+   k=$((k + 1))
+ done
+@@ -103,9 +136,11 @@
+ while read -r sysdir; do
+   [ -s "$sysdir/done.flag" ] && n_done=$((n_done + 1))
+ done < "$D/systems.txt"
+-echo "[$(date)] $did: systems done=$n_done/$n, status rows=$n_rows (ok=$n_ok, failed=$n_fail) -> $RESULTS/$did.status.tsv"
++n_var=$(echo "$VARIANTS" | wc -w | tr -d ' ')
++expected_rows=$((n * n_var))
++echo "[$(date)] $did: systems done=$n_done/$n, status rows=$n_rows/$expected_rows (ok=$n_ok, failed=$n_fail) -> $RESULTS/$did.status.tsv"
+ 
+-# Archive extracted protein PDBs + restraints.summary
++# Archive extracted protein PDBs + restraints.summary for the shuffled variants
+ ( cd "$D" && find . -path "*/runs/*/${k_tag}/*" \
+       \( -name 'min1_protein.pdb' -o -name 'min2_protein.pdb' -o -name 'restraints.summary' \) \
+       -print | sort > "$D/.pack.txt" ) || true
+@@ -118,32 +153,62 @@
+   echo "[$(date)] $did: WARNING no structures archived (found $npack files)" >&2
+ fi
+ 
+-full_mode=0
+-[ "$MAX_SYSTEMS" -eq 0 ] && [ -z "$ONLY_SYSTEMS" ] && full_mode=1
++# Repack ONLY the 10 mutants' existing real (free, step3, step4a) PDBs for local pair-level enrichment analysis
++if [ ! -s "$RESULTS/real_ref/$did.real_ref.tar.gz" ]; then
++  "$PY" - "$ORIG_RESULTS/$did.structures.tar.gz" "$D/want_names.txt" "$RESULTS/real_ref/$did.real_ref.tar.gz.part" <<'PY'
++import io, os, sys, tarfile
++src_tar, names_file, dst_tar = sys.argv[1], sys.argv[2], sys.argv[3]
++want_sys = set(l.strip() for l in open(names_file) if l.strip())
++want_vars = {'free', 'step3', 'step4a'}
++kept = 0
++with tarfile.open(src_tar, 'r:gz') as tin, tarfile.open(dst_tar, 'w:gz') as tout:
++    for m in tin:
++        if not m.isfile():
++            continue
++        parts = m.name.lstrip('./').split('/')
++        if len(parts) == 5 and parts[0] in want_sys and parts[1] == 'runs' and parts[2] in want_vars and parts[3] == 'k200':
++            if parts[4] in ('min1_protein.pdb', 'min2_protein.pdb'):
++                data = tin.extractfile(m).read()
++                ti = tarfile.TarInfo(name='/'.join(parts))
++                ti.size = len(data)
++                tout.addfile(ti, io.BytesIO(data))
++                kept += 1
++expected = len(want_sys) * 3 * 2
++assert kept == expected, f"Expected {expected} real ref PDBs, found {kept}"
++print(f"Repacked {kept} existing real ref PDBs -> {dst_tar}")
++PY
++  if [ $? -eq 0 ]; then
++    mv "$RESULTS/real_ref/$did.real_ref.tar.gz.part" "$RESULTS/real_ref/$did.real_ref.tar.gz"
++  else
++    rm -f "$RESULTS/real_ref/$did.real_ref.tar.gz.part"
++    echo "[$(date)] $did: ERROR repacking real ref PDBs" >&2
++    exit 1
++  fi
++fi
++
+ all_complete=0
+-[ "$n_done" -eq "$n" ] && [ "$n_fail" -eq 0 ] && [ "$n_ok" -gt 0 ] && all_complete=1
++[ "$n_done" -eq "$n" ] && [ "$n_fail" -eq 0 ] && [ "$n_ok" -eq "$expected_rows" ] && all_complete=1
+ 
+-# Run per-domain analysis right on the node
+-# In full mode, publish results/<DMS_id>.analysis.csv only on 100% completion so partial runs
+-# are flagged by Slurm (exit 1) and automatically resume on resubmission instead of fast-skipping.
+ out_csv="$RESULTS/$did.analysis.csv"
+-if [ "$full_mode" -eq 1 ] && [ "$all_complete" -eq 0 ]; then
++if [ "$all_complete" -eq 0 ]; then
+   out_csv="$RESULTS/$did.analysis.partial.csv"
+   rm -f "$RESULTS/$did.analysis.csv"
+ fi
+-echo "[$(date)] $did: run cts_analyze.py -> $out_csv"
+-"$PY" "$SCRIPTS/cts_analyze.py" --only "$did" --work "$WORK" --results "$RESULTS" --out "$out_csv" || {
+-  echo "[$(date)] $did: ERROR cts_analyze.py failed" >&2
++echo "[$(date)] $did: run cts_analyze_shuf640.py -> $out_csv"
++"$PY" "$SCRIPTS/cts_analyze_shuf640.py" --only "$did" \
++    --step4a-dir "$STEP4A_DIR" --manifest "$MANIFEST" \
++    --orig-results "$ORIG_RESULTS" --work "$WORK" --results "$RESULTS" \
++    --variants "$VARIANTS" --out "$out_csv" || {
++  echo "[$(date)] $did: ERROR cts_analyze_shuf640.py failed" >&2
+   exit 1
+ }
+ 
+-if [ "$full_mode" -eq 1 ] && [ "$all_complete" -eq 0 ]; then
+-  echo "[$(date)] $did: INCOMPLETE (done=$n_done/$n, failed=$n_fail) -> keeping $D for resume" >&2
++if [ "$all_complete" -eq 0 ]; then
++  echo "[$(date)] $did: INCOMPLETE (done=$n_done/$n, ok=$n_ok/$expected_rows, failed=$n_fail) -> keeping $D for resume" >&2
+   exit 1
+ fi
+ 
+-# Clean work/<DMS_id> on full 100% ok completion to protect GPFS inode quota
+-if [ "$CLEAN_WORK" = "1" ] && [ "$full_mode" -eq 1 ] && [ "$all_complete" -eq 1 ] \
++if [ "$CLEAN_WORK" = "1" ] && [ "$all_complete" -eq 1 ] \
+    && [ -s "$RESULTS/$did.structures.tar.gz" ] && [ -s "$RESULTS/$did.analysis.csv" ]; then
+   rm -f "$RESULTS/$did.analysis.partial.csv"
+   echo "[$(date)] $did: 100% ok ($n_done/$n systems, $n_ok rows) -> cleaning $D to save GPFS inodes"
+============================================================
+DIFF: contact_to_structure_mumi/full_mumi_k200/scripts/cts_analyze.py -> contact_to_structure_mumi/full_mumi_k200/scripts/cts_analyze_shuf640.py
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/cts_analyze.py	2026-12-04 23:45:06
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/contact_to_structure_mumi/full_mumi_k200/scripts/cts_analyze_shuf640.py	2026-12-10 08:19:25
+@@ -1,29 +1,27 @@
+ #!/usr/bin/env python3
+-"""Readouts for every (system, variant, stage) of the 64-domain K_EDIT=200 constrained MuMi run.
++"""Readouts for the 640-mutant shuffled Constrained MuMi control (step3_shuf, step4a_shuf).
+ 
+-Reconstructs Step 3 / Step 4a target contact maps on the fly from inputs/step4a/<DMS_id>.csv
+-and inputs/invnet/<DMS_id>.npz.
++Copied from cts_analyze.py without modifying the original.
++Differences from cts_analyze.py:
++  - Reads shuffled target maps from --step4a-dir (shuffle_control_640/inputs/step4a_shuf1/).
++  - Reuses existing free PDB references from --orig-results/<DMS_id>.structures.tar.gz for
++    rmsd_free, n_needed, edits_made, unreq_flips, persist_pairs, persist_frac.
++  - Reuses existing free and cage GBIS energies from --orig-results/<DMS_id>.status.tsv for
++    gbis_free, dE_vs_free, gbis_cage, dE_vs_cage, dE_gbis.
++  - Sets y_exp to the real experimental measurement from --manifest (manifest_640.csv) and adds
++    column y_target holding the shuffled target (y from step4a_shuf1).
++  - Outputs the exact columns of results/analysis_all64.csv plus y_target.
+ 
+-Readouts per structure (Cb, Ca for Gly; contact = d <= 6.7 A, |i-j| >= 2):
+-  edits_made / n_needed  edits free does not already satisfy that this structure satisfies
+-  unreq_flips            contacts differing from free outside the requested edits
+-  rmsd_free, rmsd_xtal   Ca RMSD to free reference and to crystal
+-  mj_site                MJ ddG of residue i's contacts vs crystal WT graph
+-  mj_shell               MJ ddG of residue i + first-shell contacts vs crystal WT graph
+-  mj_total               MJ ddG of whole-protein contacts vs crystal WT graph
+-  wall_viol              1/2 k delta^2 over violated walls (Colvars convention, width 1 A)
+-  persist_pairs/frac     fraction of min1 edits_made pairs still satisfying target at min2
+-  dE_vs_cage (dE_gbis)   protein-only GBIS potential minus cage of same mutant
+-  dE_vs_free             protein-only GBIS potential minus free of same mutant
+-
+ Usage:
+-  cts_analyze.py --only DMS_ID [--work work] [--results results] [--out results/DMS_ID.analysis.csv]
+-  cts_analyze.py [--work work] [--results results] [--out results/analysis_all.csv]
++  cts_analyze_shuf640.py --only DMS_ID --step4a-dir DIR --manifest FILE
++                         --orig-results results --work work_shuf640 --results results_shuf640
++                         [--out results_shuf640/DMS_ID.analysis.csv]
+ """
+ import argparse
+ import csv
+ import glob
+ import os
++import tarfile
+ import numpy as np
+ import pandas as pd
+ 
+@@ -41,7 +39,16 @@
+ RT, RC = 0.593, 6.7
+ FORM_WALL, BREAK_WALL, KEEP_WALL, ABSENT_WALL, ABSENT_MAX = 6.5, 7.2, 6.7, 6.7, 9.5
+ 
++OUTPUT_COLS = [
++    'system', 'did', 'pdb', 'kind', 'res0', 'mutation', 'variant', 'k_edit', 'stage',
++    'y_exp', 's2', 'target_score', 'reached', 'n_broken', 'n_formed',
++    'rmsd_xtal', 'rmsd_free', 'n_needed', 'edits_made', 'unreq_flips', 'wall_viol',
++    'mj_site', 'mj_shell', 'mj_total', 'persist_pairs', 'persist_frac',
++    'gbis', 'gbis_free', 'dE_vs_free', 'gbis_cage', 'dE_vs_cage', 'dE_gbis',
++    'y_target',
++]
+ 
++
+ def load_mj():
+     rd = list(csv.reader(open(os.path.join(ROOT, 'inputs', 'MIYS990106.csv'))))
+     hdr = rd[0][1:]
+@@ -70,13 +77,13 @@
+     t = wt_cmap.copy()
+     if variant in ('free', 'cage'):
+         return t
+-    if variant == 'step3':
++    if variant in ('step3', 'step3_shuf'):
+         for j in parse_site_list(row['broken']):
+             t[res_i, j] = t[j, res_i] = False
+         for j in parse_site_list(row['formed']):
+             t[res_i, j] = t[j, res_i] = True
+         return t
+-    if variant == 'step4a':
++    if variant in ('step4a', 'step4a_shuf'):
+         for j in parse_site_list(row['broken4']):
+             t[res_i, j] = t[j, res_i] = False
+         for j in parse_site_list(row['formed4']):
+@@ -88,9 +95,9 @@
+     raise ValueError(variant)
+ 
+ 
+-def ca_cb(path, N):
++def ca_cb_lines(lines, N):
+     ca, cb = {}, {}
+-    for l in open(path):
++    for l in lines:
+         if not l.startswith(('ATOM', 'HETATM')):
+             continue
+         resn, name = l[17:20].strip(), l[12:16].strip()
+@@ -111,6 +118,11 @@
+     return np.array([ca[i] for i in range(1, N + 1)]), np.array([cb[i] for i in range(1, N + 1)])
+ 
+ 
++def ca_cb(path, N):
++    with open(path) as f:
++        return ca_cb_lines(f, N)
++
++
+ def cmap_of(cb, sep):
+     D = np.linalg.norm(cb[:, None, :] - cb[None, :, :], axis=-1)
+     return (D <= RC) & sep, D
+@@ -148,7 +160,46 @@
+     return round(e, 3)
+ 
+ 
+-def analyze_domain(did, work_dir, results_dir, MJ):
++def load_free_refs_from_tar(tar_path, want_systems, N, sep, k_edit=200):
++    """Stream existing results/<did>.structures.tar.gz and extract free k200 min1/min2 references."""
++    k_tag = f'k{int(k_edit):03d}'
++    want_map = {}
++    for sysname in want_systems:
++        for stage in ('min1', 'min2'):
++            rel = f'{sysname}/runs/free/{k_tag}/{stage}_protein.pdb'
++            want_map[rel] = (sysname, int(k_edit), stage)
++    refs = {s: {} for s in want_systems}
++    with tarfile.open(tar_path, 'r:gz') as tf:
++        for m in tf:
++            if not m.isfile():
++                continue
++            norm = m.name.lstrip('./')
++            if norm in want_map:
++                sysname, kf, stage = want_map[norm]
++                raw = tf.extractfile(m).read().decode('ascii', errors='ignore').splitlines()
++                c, b = ca_cb_lines(raw, N)
++                if c is not None:
++                    Ab, _ = cmap_of(b, sep)
++                    refs[sysname][(kf, stage)] = dict(ca=c, cb=b, A=Ab)
++    return refs
++
++
++def parse_status_gbis(st_path):
++    st = pd.read_csv(st_path, sep='\t')
++    sp = st[['system', 'variant', 'k_edit', 'status', 'min1_POTENTIAL', 'min2_POTENTIAL']].copy()
++    sp = sp[sp.status == 'ok'].drop(columns='status')
++    sp = sp.drop_duplicates(['system', 'variant', 'k_edit'], keep='last')
++    sp['k_edit'] = pd.to_numeric(sp.k_edit, errors='coerce')
++    for c in ('min1_POTENTIAL', 'min2_POTENTIAL'):
++        sp[c] = pd.to_numeric(sp[c], errors='coerce')
++    sp = sp.dropna(subset=['k_edit'])
++    sp['k_edit'] = sp.k_edit.astype('Int64')
++    long = sp.melt(id_vars=['system', 'variant', 'k_edit'], var_name='stage', value_name='gbis')
++    long['stage'] = long.stage.str.replace('_POTENTIAL', '', regex=False)
++    return long
++
++
++def analyze_domain(did, work_dir, results_dir, orig_results_dir, step4a_dir, manifest_map, MJ, variants):
+     dom_dir = os.path.join(work_dir, did)
+     if not os.path.isdir(dom_dir):
+         return pd.DataFrame()
+@@ -164,46 +215,49 @@
+     xtal_ca, _ = ca_cb(os.path.join(ROOT, 'inputs', 'pdb', did + '.pdb'), N)
+     e_tot_wt = float(MJ[seq_idx[I], seq_idx[J]][w_u].sum())
+ 
+-    # Precompute first-shell pair masks per residue i
++    # Precompute first-shell pair masks per residue i (identical to cts_analyze.py)
+     shell_masks = {}
+     for i in range(N):
+         sh = set(np.where((Dx[i] <= RC) & (np.abs(np.arange(N) - i) >= 2))[0])
+         shell_masks[i] = (I == i) | (J == i) | np.array([(u in sh and v in sh) for u, v in zip(I, J)])
+ 
+-    df4 = pd.read_csv(os.path.join(ROOT, 'inputs', 'step4a', did + '.csv'))
+-    sys_entries = [('protein_wt', 'wt', None)]
++    df4 = pd.read_csv(os.path.join(step4a_dir, did + '.csv'))
++    sys_entries = []
+     for row in df4.to_dict('records'):
+         sys_name = f"protein_res{int(row['res']) + 1}_{AA1to3[row['mut']]}_mutated"
+         sys_entries.append((sys_name, 'mut', row))
+ 
++    want_systems = [s for s, _, _ in sys_entries if os.path.isdir(os.path.join(dom_dir, s))]
++    orig_tar = os.path.join(orig_results_dir, f'{did}.structures.tar.gz')
++    assert os.path.isfile(orig_tar), f'Missing existing reference archive: {orig_tar}'
++    free_refs = load_free_refs_from_tar(orig_tar, want_systems, N, sep, k_edit=200)
++
+     rows = []
+     for system, kind, mrow in sys_entries:
+         sysdir = os.path.join(dom_dir, system)
+         if not os.path.isdir(sysdir):
+             continue
+-        res_i = int(mrow['res']) if kind == 'mut' else -1
+-        mut_idx = seq_idx.copy()
+-        if res_i >= 0:
+-            mut_idx[res_i] = AA.index(mrow['mut'])
+-            e_site_wt = float(MJ[seq_idx[res_i], seq_idx[wt_cmap[res_i]]].sum())
+-            sh_mask = shell_masks[res_i]
+-            e_sh_wt = float(MJ[seq_idx[I[sh_mask]], seq_idx[J[sh_mask]]][w_u[sh_mask]].sum())
+-        else:
+-            e_site_wt, sh_mask, e_sh_wt = 0.0, None, 0.0
++        res_i = int(mrow['res'])
++        mut1 = str(mrow['mut'])
++        wt1 = str(mrow['wt'])
++        mkey = (did, res_i, wt1, mut1)
++        assert mkey in manifest_map, f'Mutant {mkey} not found in manifest_640.csv'
++        y_exp_real, y_shuf_manifest = manifest_map[mkey]
++        y_target_val = float(mrow['y'])
++        assert abs(y_target_val - y_shuf_manifest) < 1e-6, (
++            f'{did}/{system}: y mismatch step4a_shuf1={y_target_val} vs manifest={y_shuf_manifest}'
++        )
+ 
+-        # Load free reference per (k_edit, stage)
+-        ref = {}
+-        for fk in sorted(glob.glob(os.path.join(sysdir, 'runs', 'free', 'k[0-9][0-9][0-9]'))):
+-            kf = int(os.path.basename(fk)[1:])
+-            for stage in ('min1', 'min2'):
+-                p = os.path.join(fk, f'{stage}_protein.pdb')
+-                if os.path.exists(p):
+-                    c, b = ca_cb(p, N)
+-                    if c is not None:
+-                        Ab, _ = cmap_of(b, sep)
+-                        ref[(kf, stage)] = dict(ca=c, cb=b, A=Ab)
++        mut_idx = seq_idx.copy()
++        mut_idx[res_i] = AA.index(mut1)
++        e_site_wt = float(MJ[seq_idx[res_i], seq_idx[wt_cmap[res_i]]].sum())
++        sh_mask = shell_masks[res_i]
++        e_sh_wt = float(MJ[seq_idx[I[sh_mask]], seq_idx[J[sh_mask]]][w_u[sh_mask]].sum())
+ 
+-        variants = ('free', 'cage') if kind == 'wt' else ('free', 'cage', 'step3', 'step4a')
++        ref = free_refs.get(system, {})
++        for stage_chk in ('min1', 'min2'):
++            assert (200, stage_chk) in ref, f'Missing existing free reference for {did}/{system} k200 {stage_chk}'
++
+         for v in variants:
+             kdirs = sorted(glob.glob(os.path.join(sysdir, 'runs', v, 'k[0-9][0-9][0-9]')))
+             if not kdirs:
+@@ -212,15 +266,12 @@
+             t_u = target[iu]
+             n_broken = int((w_u & ~t_u).sum())
+             n_formed = int((~w_u & t_u).sum())
+-            if v == 'free':
+-                t_score, reached = np.nan, True
+-            elif v == 'cage':
+-                t_score = float(mrow['s2']) if kind == 'mut' else 0.0
+-                reached = True
+-            elif v == 'step3':
++            if v in ('step3', 'step3_shuf'):
+                 t_score, reached = float(mrow['s3']), bool(mrow['reached'])
+-            else:
++            elif v in ('step4a', 'step4a_shuf'):
+                 t_score, reached = float(mrow['s4']), bool(mrow['reached4'])
++            else:
++                raise ValueError(f'Unexpected variant {v}')
+ 
+             base_groups = [
+                 ('form',   (I[~w_u & t_u], J[~w_u & t_u]), 'upper', FORM_WALL),
+@@ -251,10 +302,11 @@
+                     Ab, D = cmap_of(b, sep)
+                     r = dict(
+                         system=system, did=did, pdb=pdb_id, kind=kind, res0=res_i,
+-                        mutation=(f"{mrow['wt']}{res_i + 1}{mrow['mut']}" if kind == 'mut' else ''),
++                        mutation=f"{wt1}{res_i + 1}{mut1}",
+                         variant=v, k_edit=k_edit, stage=stage,
+-                        y_exp=(float(mrow['y']) if kind == 'mut' else np.nan),
+-                        s2=(float(mrow['s2']) if kind == 'mut' else np.nan),
++                        y_exp=y_exp_real,
++                        y_target=y_target_val,
++                        s2=float(mrow['s2']),
+                         target_score=t_score, reached=reached,
+                         n_broken=n_broken, n_formed=n_formed,
+                         rmsd_xtal=(round(kabsch_rmsd(c, xtal_ca), 3) if xtal_ca is not None else np.nan),
+@@ -274,10 +326,9 @@
+                         r['unreq_flips'] = int(((Ab != R['A']) & ~edited)[iu].sum())
+                         made_pairs[stage] = set(zip(*np.where(np.triu(made, 2))))
+                     sat[stage] = set(zip(*np.where(np.triu(edited & (Ab == target), 2))))
+-                    if res_i >= 0:
+-                        r['mj_site'] = round(float(RT * (MJ[mut_idx[res_i], seq_idx[Ab[res_i]]].sum() - e_site_wt)), 3)
+-                        e_sh_mut = float(MJ[mut_idx[I[sh_mask]], mut_idx[J[sh_mask]]][Ab[iu][sh_mask]].sum())
+-                        r['mj_shell'] = round(float(RT * (e_sh_mut - e_sh_wt)), 3)
++                    r['mj_site'] = round(float(RT * (MJ[mut_idx[res_i], seq_idx[Ab[res_i]]].sum() - e_site_wt)), 3)
++                    e_sh_mut = float(MJ[mut_idx[I[sh_mask]], mut_idx[J[sh_mask]]][Ab[iu][sh_mask]].sum())
++                    r['mj_shell'] = round(float(RT * (e_sh_mut - e_sh_wt)), 3)
+                     staged.append(r)
+ 
+                 if 'min1' in made_pairs and 'min2' in sat:
+@@ -290,49 +341,56 @@
+ 
+     A_ = pd.DataFrame(rows)
+     st_path = os.path.join(results_dir, f'{did}.status.tsv')
++    orig_st_path = os.path.join(orig_results_dir, f'{did}.status.tsv')
++    assert os.path.exists(orig_st_path), f'Missing existing status TSV: {orig_st_path}'
+     if not A_.empty and os.path.exists(st_path):
+-        st = pd.read_csv(st_path, sep='\t')
+-        sp = st[['system', 'variant', 'k_edit', 'status', 'min1_POTENTIAL', 'min2_POTENTIAL']].copy()
+-        sp = sp[sp.status == 'ok'].drop(columns='status')
+-        sp = sp.drop_duplicates(['system', 'variant', 'k_edit'], keep='last')
+-        sp['k_edit'] = pd.to_numeric(sp.k_edit, errors='coerce')
+-        for c in ('min1_POTENTIAL', 'min2_POTENTIAL'):
+-            sp[c] = pd.to_numeric(sp[c], errors='coerce')
+-        sp = sp.dropna(subset=['k_edit'])
+-        sp['k_edit'] = sp.k_edit.astype('Int64')
+-        long = sp.melt(id_vars=['system', 'variant', 'k_edit'], var_name='stage', value_name='gbis')
+-        long['stage'] = long.stage.str.replace('_POTENTIAL', '', regex=False)
++        long_shuf = parse_status_gbis(st_path)
++        long_orig = parse_status_gbis(orig_st_path)
+         A_['k_edit'] = pd.to_numeric(A_.k_edit, errors='coerce').astype('Int64')
+-        A_ = A_.merge(long, on=['system', 'variant', 'k_edit', 'stage'], how='left')
++        A_ = A_.merge(long_shuf, on=['system', 'variant', 'k_edit', 'stage'], how='left')
+         for b in ('free', 'cage'):
+-            base = (A_[A_.variant == b][['system', 'stage', 'k_edit', 'gbis']]
++            base = (long_orig[long_orig.variant == b][['system', 'stage', 'k_edit', 'gbis']]
+                     .drop_duplicates(['system', 'stage', 'k_edit'])
+                     .rename(columns={'gbis': f'gbis_{b}'}))
+             A_ = A_.merge(base, on=['system', 'stage', 'k_edit'], how='left')
+             A_[f'dE_vs_{b}'] = (A_.gbis - A_[f'gbis_{b}']).round(3)
+         A_['dE_gbis'] = A_['dE_vs_cage']
++        A_ = A_[OUTPUT_COLS]
+     return A_
+ 
+ 
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument('--only', default=None, help='analyze a single DMS_id')
+-    ap.add_argument('--work', default=os.path.join(ROOT, 'work'))
+-    ap.add_argument('--results', default=os.path.join(ROOT, 'results'))
++    ap.add_argument('--step4a-dir', required=True, help='path to shuffle_control_640/inputs/step4a_shuf1')
++    ap.add_argument('--manifest', required=True, help='path to shuffle_control_640/manifest_640.csv')
++    ap.add_argument('--orig-results', default=os.path.join(ROOT, 'results'),
++                    help='path to existing real-map results/ containing <did>.structures.tar.gz and <did>.status.tsv')
++    ap.add_argument('--work', default=os.path.join(ROOT, 'work_shuf640'))
++    ap.add_argument('--results', default=os.path.join(ROOT, 'results_shuf640'))
++    ap.add_argument('--variants', default='step3_shuf step4a_shuf')
+     ap.add_argument('--out', default=None)
+     a = ap.parse_args()
+ 
++    variants = tuple(v for v in a.variants.split() if v)
++    man = pd.read_csv(a.manifest)
++    manifest_map = {
++        (str(r.DMS_id), int(r.res_0idx), str(r.wt), str(r.mut)): (float(r.y_exp), float(r.y_shuf))
++        for r in man.itertuples(index=False)
++    }
++
+     MJ = load_mj()
+     if a.only:
+         dids = [a.only]
+         out_path = a.out or os.path.join(a.results, f'{a.only}.analysis.csv')
+     else:
+         dids = [l.strip() for l in open(os.path.join(ROOT, 'inputs', 'domains.txt')) if l.strip()]
+-        out_path = a.out or os.path.join(a.results, 'analysis_all.csv')
++        out_path = a.out or os.path.join(a.results, 'analysis_shuf640.csv')
+ 
+-    dfs = [analyze_domain(d, a.work, a.results, MJ) for d in dids]
++    dfs = [analyze_domain(d, a.work, a.results, a.orig_results, a.step4a_dir, manifest_map, MJ, variants)
++           for d in dids]
+     dfs = [d for d in dfs if not d.empty]
+-    A_ = pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
++    A_ = pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame(columns=OUTPUT_COLS)
+     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+     tmp_path = out_path + '.part'
+     A_.to_csv(tmp_path, index=False)
+@@ -340,11 +398,15 @@
+     n_sys = A_.groupby(['did', 'system']).ngroups if len(A_) else 0
+     print(f'{out_path}: {len(A_)} rows, {n_sys} systems')
+     if len(A_):
+-        m = A_[(A_.kind == 'mut') & (A_.variant != 'free') & (A_.stage == 'min1')]
++        for col in ('gbis', 'gbis_free', 'gbis_cage', 'dE_vs_cage', 'rmsd_free', 'n_needed', 'edits_made', 'unreq_flips'):
++            n_na = int(A_[col].isna().sum())
++            if n_na:
++                raise SystemExit(f'ERROR: {n_na} NaN values in column {col}')
++        m = A_[(A_.kind == 'mut') & (A_.stage == 'min1')]
+         if len(m):
+             summary = []
+             for (v, k), g in m.groupby(['variant', 'k_edit']):
+-                dE_med = g['dE_gbis'].median() if 'dE_gbis' in g.columns else np.nan
++                dE_med = g['dE_gbis'].median()
+                 summary.append(dict(
+                     variant=v, k_edit=k, n=len(g),
+                     sat=round(g.edits_made.sum() / max(g.n_needed.sum(), 1), 3),
+============================================================
+DIFF: MN5_full_AF2_3_dec/scripts/run_domain_worker.py -> MN5_full_AF2_3_dec/scripts/run_domain_worker_shuf640.py
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec/scripts/run_domain_worker.py	2026-12-03 16:43:44
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec/scripts/run_domain_worker_shuf640.py	2026-12-10 08:20:42
+@@ -1,16 +1,20 @@
+ #!/usr/bin/env python3
+-"""Compile-once-per-domain AF2 pair_bias worker for all 64 Tsuboyama domains (WT + Step 3 + Step 4a).
++"""Compile-once-per-domain AF2 pair_bias worker for the 640-mutant shuffled control (step3_shuf + step4a_shuf).
+ 
+-Compiles AlphaFold2 (model_1_ptm) ONCE per GPU worker and loops over all mutants assigned to
+-worker_id (idx % num_workers == worker_id), updating mutant sequence and masks dynamically
+-with zero JAX recompilation.
++Copied from run_domain_worker.py without modifying the original.
++Differences from run_domain_worker.py:
++  - Adds --step4a-dir (reads shuffled maps from shuffle_control_640/inputs/step4a_shuf1/<DMS_id>.csv)
++    and --manifest (reads real y_exp from manifest_640.csv, verifying y_shuf matches step4a_shuf1.y).
++  - Adds --step3-name (default step3_shuf) and --step4a-name (default step4a_shuf).
++  - Reuses the existing WT.pdb extracted from results/<DMS_id>_pdbs.tar.gz (never refolds WT).
++  - Writes exact summary columns of results/<DMS_id>.summary.csv (with y_exp = real measurement)
++    plus y_target (holding the shuffled target).
++  - Optimization protocol, model_1_ptm, template, pair_bias, Adam, loss weights, and evaluation
++    are 100% identical to run_domain_worker.py.
+ 
+ Usage:
+-  # Step A: generate shared WT.pdb once for the domain
+-  python scripts/run_domain_worker.py --did <DMS_id> --wt-only
+-
+-  # Step B: run worker k of 4 across the domain's mutants (resumable)
+-  python scripts/run_domain_worker.py --did <DMS_id> --worker-id 0 --num-workers 4
++  python scripts/run_domain_worker_shuf640.py --did <DMS_id> --step4a-dir DIR --manifest FILE
++         --worker-id 0 --num-workers 4 --work-dir work_shuf640/<DMS_id>
+ """
+ import argparse
+ import csv
+@@ -319,7 +323,10 @@
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--did", required=True, help="DMS_id (e.g., SPTN1_CHICK_Tsuboyama_2023_1TUD)")
+-    ap.add_argument("--wt-only", action="store_true", help="Only fold shared WT.pdb and exit")
++    ap.add_argument("--step4a-dir", required=True, help="directory holding shuffled <DMS_id>.csv tables")
++    ap.add_argument("--manifest", required=True, help="path to shuffle_control_640/manifest_640.csv")
++    ap.add_argument("--step3-name", default="step3_shuf")
++    ap.add_argument("--step4a-name", default="step4a_shuf")
+     ap.add_argument("--worker-id", type=int, default=0)
+     ap.add_argument("--num-workers", type=int, default=4)
+     ap.add_argument("--steps", type=int, default=60)
+@@ -327,13 +334,13 @@
+     ap.add_argument("--recycles", type=int, default=3)
+     ap.add_argument("--eval-recycles", type=int, default=3)
+     ap.add_argument("--model", default="model_1_ptm")
+-    ap.add_argument("--max-mutants", type=int, default=0, help="Optional cap for pilot testing (0 = all)")
++    ap.add_argument("--max-mutants", type=int, default=0, help="Optional cap for testing (0 = all)")
+     ap.add_argument("--work-dir", default=None)
+     args = ap.parse_args()
+ 
+     did = args.did
+     pdb_id = did.split("_")[-1]
+-    work_dir = Path(args.work_dir) if args.work_dir else (ROOT / "work" / did)
++    work_dir = Path(args.work_dir) if args.work_dir else (ROOT / "work_shuf640" / did)
+     pdb_out_dir = work_dir / "pdbs"
+     pdb_out_dir.mkdir(parents=True, exist_ok=True)
+ 
+@@ -346,36 +353,18 @@
+     MJ = load_mj()
+ 
+     wt_pdb_pred = work_dir / "WT.pdb"
+-    wt_json = work_dir / "wt_metrics.json"
+-    if args.wt_only:
+-        if wt_pdb_pred.exists() and wt_json.exists():
+-            print(f"[{did}] WT.pdb and wt_metrics.json already exist, skipping.", flush=True)
+-            return
+-        print(f"[{did}] Compiling AF2 ({args.model}, L={L}) for WT...", flush=True)
+-        af = build_domain_model(wt_seq, D, args.model)
+-        wt_tmp = work_dir / "WT.pdb.tmp"
+-        res = optimize_map(af, wt_seq, D, wt_cmap, wt_cmap, args.model, args.steps, args.lr, args.recycles, args.eval_recycles, wt_tmp)
+-        os.replace(wt_tmp, wt_pdb_pred)
+-        _, wt_cb_chk = extract_ca_cb(wt_pdb_pred)
+-        D_pred = np.linalg.norm(wt_cb_chk[:, None, :] - wt_cb_chk[None, :, :], axis=-1)
+-        iu = np.triu_indices(L, k=2)
+-        wt_sat = float((D_pred[iu][wt_cmap[iu] == 1] <= RC).mean()) if (wt_cmap[iu] == 1).any() else np.nan
+-        wt_d_mae = float(np.abs(D_pred[iu] - D[iu]).mean())
+-        wt_meta = dict(DMS_id=did, pdb=pdb_id, L=L, wt_edges=int((wt_cmap[iu] == 1).sum()),
+-                       wt_contact_sat_67=round(wt_sat, 3), wt_cb_d_mae=round(wt_d_mae, 3), **res)
+-        wt_json_tmp = work_dir / "wt_metrics.json.tmp"
+-        wt_json_tmp.write_text(json.dumps(wt_meta, indent=2) + "\n")
+-        os.replace(wt_json_tmp, wt_json)
+-        print(f"[{did}] WT done: pLDDT={res['plddt']} pTM={res['ptm']} sat6.7={wt_sat:.3f} d_mae={wt_d_mae:.2f}A loss={res['eval_loss']} ({res['time_s']}s)", flush=True)
+-        return
+-
+-    assert wt_pdb_pred.exists(), f"Missing {wt_pdb_pred}; run --wt-only first"
++    assert wt_pdb_pred.exists(), f"Missing existing WT fold {wt_pdb_pred}; extract from results/{did}_pdbs.tar.gz first"
+     wt_ca, wt_cb = extract_ca_cb(wt_pdb_pred)
+ 
+-    df3 = pd.read_csv(DATA / "step3" / f"{did}.csv")
+-    df4a = pd.read_csv(DATA / "step4a" / f"{did}.csv")
++    man = pd.read_csv(args.manifest)
++    man_dom = man[man["DMS_id"] == did]
++    manifest_map = {
++        (int(r.res_0idx), str(r.wt), str(r.mut)): (float(r.y_exp), float(r.y_shuf))
++        for r in man_dom.itertuples(index=False)
++    }
++
++    df4a = pd.read_csv(Path(args.step4a_dir) / f"{did}.csv")
+     if args.max_mutants > 0:
+-        df3 = df3.iloc[: args.max_mutants].copy()
+         df4a = df4a.iloc[: args.max_mutants].copy()
+ 
+     wcsv = work_dir / f"worker_{args.worker_id}.csv"
+@@ -387,15 +376,18 @@
+         for r in rows:
+             done_keys.add((int(r["res"]), str(r["mut"]), str(r["step"])))
+ 
+-    my_indices = [idx for idx in range(len(df3)) if idx % args.num_workers == args.worker_id]
++    s3_name, s4_name = args.step3_name, args.step4a_name
++    my_indices = [idx for idx in range(len(df4a)) if idx % args.num_workers == args.worker_id]
++
+     def _done(idx):
+-        r = df3.iloc[idx]
++        r = df4a.iloc[idx]
+         i, w, m = int(r["res"]), str(r["wt"]), str(r["mut"])
+         lbl = f"{w}{i + 1}{m}"
+-        p3, p4 = pdb_out_dir / f"{lbl}_step3.pdb", pdb_out_dir / f"{lbl}_step4a.pdb"
+-        return ((i, m, "step3") in done_keys and (i, m, "step4a") in done_keys
++        p3, p4 = pdb_out_dir / f"{lbl}_{s3_name}.pdb", pdb_out_dir / f"{lbl}_{s4_name}.pdb"
++        return ((i, m, s3_name) in done_keys and (i, m, s4_name) in done_keys
+                 and p3.exists() and p3.stat().st_size > 0
+                 and p4.exists() and p4.stat().st_size > 0)
++
+     pending = [idx for idx in my_indices if not _done(idx)]
+     if not pending:
+         print(f"[{did} w{args.worker_id}] All {len(my_indices)} assigned mutants already done.", flush=True)
+@@ -406,25 +398,30 @@
+     tmp_pdb = work_dir / f"_tmp_w{args.worker_id}.pdb"
+ 
+     for n_done, idx in enumerate(pending, 1):
+-        r3 = df3.iloc[idx]
+-        r4a = df4a.iloc[idx]
+-        res_i = int(r3["res"])
+-        wt_aa, mut_aa = str(r3["wt"]), str(r3["mut"])
++        rrow = df4a.iloc[idx]
++        res_i = int(rrow["res"])
++        wt_aa, mut_aa = str(rrow["wt"]), str(rrow["mut"])
++        mkey = (res_i, wt_aa, mut_aa)
++        assert mkey in manifest_map, f"{did}: mutant {mkey} missing from {args.manifest}"
++        y_exp_real, y_shuf_man = manifest_map[mkey]
++        y_target_val = float(rrow["y"])
++        assert abs(y_target_val - y_shuf_man) < 1e-6, f"{did} {mkey}: y mismatch {y_target_val} vs {y_shuf_man}"
++
+         mut_label = f"{wt_aa}{res_i + 1}{mut_aa}"
+         mut_seq = wt_seq[:res_i] + mut_aa + wt_seq[res_i + 1 :]
+         mut_idx = seq_idx.copy()
+         mut_idx[res_i] = AA.index(mut_aa)
+ 
+-        C3, br3, fo3, sc3 = build_mut_cmap(r3, wt_cmap, D, seq_idx, MJ, "step3")
+-        C4a, br4a, fo4a, sc4a = build_mut_cmap(r4a, wt_cmap, D, seq_idx, MJ, "step4a")
++        C3, br3, fo3, sc3 = build_mut_cmap(rrow, wt_cmap, D, seq_idx, MJ, "step3")
++        C4a, br4a, fo4a, sc4a = build_mut_cmap(rrow, wt_cmap, D, seq_idx, MJ, "step4a")
+ 
+         cache = {}
+-        for st, C, br, fo, tgt_sc, rrow in [
+-            ("step3", C3, br3, fo3, sc3, r3),
+-            ("step4a", C4a, br4a, fo4a, sc4a, r4a),
++        for st_out, base_st, C, br, fo, tgt_sc in [
++            (s3_name, "step3", C3, br3, fo3, sc3),
++            (s4_name, "step4a", C4a, br4a, fo4a, sc4a),
+         ]:
+-            out_pdb = pdb_out_dir / f"{mut_label}_{st}.pdb"
+-            if (res_i, mut_aa, st) in done_keys and out_pdb.exists() and out_pdb.stat().st_size > 0:
++            out_pdb = pdb_out_dir / f"{mut_label}_{st_out}.pdb"
++            if (res_i, mut_aa, st_out) in done_keys and out_pdb.exists() and out_pdb.stat().st_size > 0:
+                 continue
+             ckey = C.tobytes()
+             if ckey in cache:
+@@ -439,19 +436,20 @@
+ 
+             ev = evaluate_pdb(out_pdb, wt_cb, wt_cmap, C, seq_idx, mut_idx, res_i, MJ, br, fo)
+             rows.append(dict(
+-                DMS_id=did, pdb=pdb_id, res=res_i, wt=wt_aa, mut=mut_aa, mutation=mut_label, step=st,
+-                y_exp=round(float(r3["y"]), 4), s2=round(float(r3["s2"]), 4), target_score=round(tgt_sc, 4),
+-                reached=bool(rrow["reached4"] if st == "step4a" else rrow["reached"]),
++                DMS_id=did, pdb=pdb_id, res=res_i, wt=wt_aa, mut=mut_aa, mutation=mut_label, step=st_out,
++                y_exp=round(y_exp_real, 4), s2=round(float(rrow["s2"]), 4), target_score=round(tgt_sc, 4),
++                reached=bool(rrow["reached4"] if base_st == "step4a" else rrow["reached"]),
+                 n_broken=len(br), n_formed=len(fo),
+                 rmsd_to_wt=round(rmsd, 3), max_ca_disp=round(float(disp.max()), 3),
+                 site_ca_disp=round(float(disp[res_i]), 3), **res_opt, **ev,
++                y_target=round(y_target_val, 4),
+             ))
+-            done_keys.add((res_i, mut_aa, st))
++            done_keys.add((res_i, mut_aa, st_out))
+ 
+         wcsv_tmp = wcsv.with_suffix(".csv.tmp")
+         pd.DataFrame(rows).to_csv(wcsv_tmp, index=False)
+         os.replace(wcsv_tmp, wcsv)
+-        if n_done == 1 or n_done % 10 == 0 or n_done == len(pending):
++        if n_done == 1 or n_done % 5 == 0 or n_done == len(pending):
+             print(f"[{did} w{args.worker_id}] {n_done}/{len(pending)} ({mut_label}) done", flush=True)
+ 
+     if tmp_pdb.exists():
+============================================================
+DIFF: MN5_full_AF2_3_dec/scripts/run_domain.sh -> MN5_full_AF2_3_dec/scripts/run_domain_shuf640.sh
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec/scripts/run_domain.sh	2026-12-03 16:43:45
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec/scripts/run_domain_shuf640.sh	2026-12-10 08:20:42
+@@ -1,48 +1,66 @@
+ #!/bin/bash
+-# Runs one domain on 1 MareNostrum 5 ACC node (4x H100 GPUs):
+-#   1. Shared WT.pdb on GPU 0
++# Runs one domain (10 selected mutants) of the 640-mutant shuffled AF2 pair_bias control on 1 MN5 ACC node:
++#   1. Reuse existing WT.pdb and wt_metrics.json extracted from $ORIG_RESULTS/<DMS_id>_pdbs.tar.gz (never refold WT)
+ #   2. 4 parallel GPU workers (CUDA_VISIBLE_DEVICES=0..3), each compiling AF2 once
+-#   3. Merge worker_0..3.csv -> results/<DMS_id>.summary.csv and pack results/<DMS_id>_pdbs.tar.gz
++#   3. Verify exact 20 keys (10 mutants x {step3_shuf, step4a_shuf}) and non-empty PDBs,
++#      publish $RESULTS/<DMS_id>.summary.csv, <DMS_id>.wt.json, and <DMS_id>_pdbs.tar.gz
++#   4. Clean $WORK/<DMS_id> when CLEAN_WORK=1
++#
++# Copied from run_domain.sh without modifying the original.
+ set -u
+ 
+ did="$1"
+ ROOT="${ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+-WORK="${WORK:-$ROOT/work}"
+-RESULTS="${RESULTS:-$ROOT/results}"
+-LOGS="${LOGS:-$ROOT/logs}"
++SHUF_DIR="${SHUF_DIR:-/gpfs/scratch/<account>/shuffle_control_640}"
++STEP4A_DIR="${STEP4A_DIR:-$SHUF_DIR/inputs/step4a_shuf1}"
++MANIFEST="${MANIFEST:-$SHUF_DIR/manifest_640.csv}"
++WORK="${WORK:-$ROOT/work_shuf640}"
++RESULTS="${RESULTS:-$ROOT/results_shuf640}"
++ORIG_RESULTS="${ORIG_RESULTS:-$ROOT/results}"
++LOGS="${LOGS:-$ROOT/logs_shuf640}"
+ MAX_MUTANTS="${MAX_MUTANTS:-0}"
+ STEPS="${STEPS:-60}"
+ LR="${LR:-0.05}"
+ RECYCLES="${RECYCLES:-3}"
+ EVAL_RECYCLES="${EVAL_RECYCLES:-3}"
+ NGPU="${NGPU:-4}"
++CLEAN_WORK="${CLEAN_WORK:-1}"
+ 
+ mkdir -p "$WORK/$did" "$RESULTS" "$LOGS/$did"
+ 
+ ENV=/gpfs/apps/MN5/ACC/MINIFORGE/24.3.0-0/envs/colabfold161
+ PY="${PY_BIN:-$ENV/bin/python}"
+ 
+-if [ -f "$RESULTS/${did}.summary.csv" ] && [ -f "$RESULTS/${did}_pdbs.tar.gz" ] && [ -f "$RESULTS/${did}.wt.json" ]; then
++if [ -s "$RESULTS/${did}.summary.csv" ] && [ -s "$RESULTS/${did}_pdbs.tar.gz" ] && [ -s "$RESULTS/${did}.wt.json" ]; then
+   echo "[$(date)] $did already complete in $RESULTS, skipping."
+   exit 0
+ fi
+ 
+-echo "[$(date)] [$did] Step 1/3: shared WT fold on GPU 0"
+-CUDA_VISIBLE_DEVICES=0 "$PY" "$ROOT/scripts/run_domain_worker.py" \
+-  --did "$did" --wt-only --steps "$STEPS" --lr "$LR" --recycles "$RECYCLES" --eval-recycles "$EVAL_RECYCLES" \
+-  --work-dir "$WORK/$did" > "$LOGS/$did/wt.log" 2>&1
++echo "[$(date)] [$did] Step 1/3: extracting existing WT.pdb & wt_metrics.json from $ORIG_RESULTS/${did}_pdbs.tar.gz"
++if [ ! -f "$ORIG_RESULTS/${did}_pdbs.tar.gz" ]; then
++  echo "[$(date)] [$did] ERROR: missing existing $ORIG_RESULTS/${did}_pdbs.tar.gz" >&2
++  exit 1
++fi
+ if [ ! -s "$WORK/$did/WT.pdb" ] || [ ! -s "$WORK/$did/wt_metrics.json" ]; then
+-  echo "[$(date)] [$did] ERROR: WT.pdb or wt_metrics.json missing/empty — see $LOGS/$did/wt.log"
++  tar xzf "$ORIG_RESULTS/${did}_pdbs.tar.gz" -C "$WORK/$did" WT.pdb wt_metrics.json || {
++    echo "[$(date)] [$did] ERROR: failed to extract WT.pdb / wt_metrics.json" >&2
++    exit 1
++  }
++fi
++if [ ! -s "$WORK/$did/WT.pdb" ] || [ ! -s "$WORK/$did/wt_metrics.json" ]; then
++  echo "[$(date)] [$did] ERROR: WT.pdb or wt_metrics.json missing/empty after extract" >&2
+   exit 1
+ fi
+ 
+-echo "[$(date)] [$did] Step 2/3: launching $NGPU GPU workers (MAX_MUTANTS=$MAX_MUTANTS)"
++echo "[$(date)] [$did] Step 2/3: launching $NGPU GPU workers (step3_shuf, step4a_shuf; MAX_MUTANTS=$MAX_MUTANTS)"
+ PIDS=()
+ for k in $(seq 0 $((NGPU - 1))); do
+   (
+     export CUDA_VISIBLE_DEVICES=$k
+-    "$PY" "$ROOT/scripts/run_domain_worker.py" \
+-      --did "$did" --worker-id "$k" --num-workers "$NGPU" \
++    "$PY" "$ROOT/scripts/run_domain_worker_shuf640.py" \
++      --did "$did" --step4a-dir "$STEP4A_DIR" --manifest "$MANIFEST" \
++      --step3-name step3_shuf --step4a-name step4a_shuf \
++      --worker-id "$k" --num-workers "$NGPU" \
+       --steps "$STEPS" --lr "$LR" --recycles "$RECYCLES" --eval-recycles "$EVAL_RECYCLES" \
+       --max-mutants "$MAX_MUTANTS" --work-dir "$WORK/$did" \
+       > "$LOGS/$did/worker_${k}.log" 2>&1
+@@ -63,14 +81,14 @@
+ fi
+ 
+ echo "[$(date)] [$did] Step 3/3: verifying exact keys & PDBs, packing archive, and publishing summary CSV"
+-"$PY" - "$WORK/$did" "$ROOT/data/step3/${did}.csv" "$MAX_MUTANTS" "$RESULTS/${did}.summary.csv.tmp" <<'PY'
++"$PY" - "$WORK/$did" "$STEP4A_DIR/${did}.csv" "$MAX_MUTANTS" "$RESULTS/${did}.summary.csv.tmp" <<'PY'
+ import glob, sys, pandas as pd
+ from pathlib import Path
+-wdir, step3_csv, max_m, tmp_csv = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+-inp = pd.read_csv(step3_csv)
++wdir, step4a_csv, max_m, tmp_csv = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
++inp = pd.read_csv(step4a_csv)
+ if max_m > 0:
+     inp = inp.iloc[:max_m]
+-expected_keys = {(int(r.res), str(r.mut), st) for r in inp.itertuples() for st in ("step3", "step4a")}
++expected_keys = {(int(r.res), str(r.mut), st) for r in inp.itertuples() for st in ("step3_shuf", "step4a_shuf")}
+ files = sorted(glob.glob(f"{wdir}/worker_*.csv"))
+ assert files, f"No worker CSVs in {wdir}"
+ df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+@@ -106,4 +124,8 @@
+   exit 1
+ fi
+ 
++if [ "$CLEAN_WORK" = "1" ]; then
++  rm -rf "$WORK/$did"
++fi
++
+ echo "[$(date)] [$did] DONE -> $RESULTS/${did}.summary.csv, ${did}.wt.json & ${did}_pdbs.tar.gz"
+============================================================
+DIFF: MN5_full_AF2_3_dec/analysis/compute_af2_mj_shell.py -> MN5_full_AF2_3_dec/analysis/compute_af2_mj_shell_shuf640.py
+============================================================
+--- /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec/analysis/compute_af2_mj_shell.py	2026-12-09 13:19:18
++++ /Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec/analysis/compute_af2_mj_shell_shuf640.py	2026-12-10 08:34:37
+@@ -1,11 +1,11 @@
+ #!/usr/bin/env python3
+ """Compute unified full-shell mj_shell (identical to Constrained MuMi's cts_analyze.py)
+-for all 64 domains (65,887 mutants x Step 3 and Step 4a = 131,774 rows) directly from
+-the archived AF2 pair_bias PDB tarballs in results/<DMS_id>_pdbs.tar.gz.
++for the 640-mutant shuffled AF2 pair_bias control (64 domains x 10 mutants x 2 steps = 1,280 rows)
++directly from results_shuf640/<DMS_id>_pdbs.tar.gz.
+ 
+-Verifies exact parity against existing mj_ddg_site and mj_ddg_total on every row,
+-cross-checks the 72 opt_set mutants against Supplementary Table S4, and writes:
+-    analysis/af2_mj_shell_all64.csv
++Copied from analysis/compute_af2_mj_shell.py without modifying the original.
++Verifies exact parity against summary CSV mj_ddg_site and mj_ddg_total on every row, and writes:
++    results_shuf640/af2_mj_shell_shuf640.csv
+ """
+ import csv
+ import os
+@@ -18,9 +18,9 @@
+ import pandas as pd
+ 
+ BASE = Path("/Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/MN5_full_AF2_3_dec")
+-RES_DIR = BASE / "results"
++RES_DIR = BASE / "results_shuf640"
+ DATA_DIR = BASE / "data"
+-OUT_DIR = BASE / "analysis"
++SHUF_DIR = Path("/Users/tfguclu/Desktop/PDZ3_evo/contact_to_structure/shuffle_control_640")
+ 
+ AA = "ARNDCQEGHILKMFPSTWYV"
+ RT = 0.593
+@@ -36,7 +36,7 @@
+ 
+ 
+ def parse_cb_from_pdb_bytes(raw_bytes: bytes) -> np.ndarray:
+-    """C-beta (C-alpha for GLY) coordinate parser matching cts_analyze.py / analyze_mj_vs_exp.py."""
++    """C-beta (C-alpha for GLY) coordinate parser matching cts_analyze.py / compute_af2_mj_shell.py."""
+     res_atoms = {}
+     res_order = []
+     for line in raw_bytes.decode("ascii", errors="ignore").splitlines():
+@@ -87,13 +87,11 @@
+         e_site_wt_map[i] = float(MJ[seq_idx[i], seq_idx[wt_cmap[i]]].sum())
+         e_sh_wt_map[i] = float(MJ[seq_idx[I[sh_mask]], seq_idx[J[sh_mask]]][w_u[sh_mask]].sum())
+ 
+-    # Map every (mutation, step) row to its PDB filename in the tarball
+     needed_files = {}
+     for idx, row in enumerate(df.itertuples(index=False)):
+         key = f"{row.mutation}_{row.step}.pdb"
+         needed_files[key] = idx
+ 
+-    # Parse all needed PDBs in a single streaming pass over the tar.gz
+     scores = {}
+     with tarfile.open(RES_DIR / f"{did}_pdbs.tar.gz", "r:gz") as tf:
+         for m in tf:
+@@ -122,7 +120,6 @@
+             mj_total = RT * (float(MJ[mut_idx[I], mut_idx[J]][ab_u].sum()) - e_tot_wt)
+             scores[bn] = (mj_site, mj_shell, mj_total)
+ 
+-    # Assemble output rows; if a step4a PDB was deduplicated to step3, inherit step3 scores
+     out_site = np.empty(len(df), dtype=np.float64)
+     out_shell = np.empty(len(df), dtype=np.float64)
+     out_total = np.empty(len(df), dtype=np.float64)
+@@ -132,9 +129,8 @@
+         if bn in scores:
+             s_site, s_shell, s_tot = scores[bn]
+         else:
+-            # Deduplicated step4a == step3
+-            fb = f"{row.mutation}_step3.pdb"
+-            if row.step == "step4a" and fb in scores:
++            fb = f"{row.mutation}_step3_shuf.pdb"
++            if row.step == "step4a_shuf" and fb in scores:
+                 s_site, s_shell, s_tot = scores[fb]
+             else:
+                 missing += 1
+@@ -145,7 +141,6 @@
+ 
+     assert missing == 0, f"{did}: {missing} missing PDBs!"
+ 
+-    # Verify exact agreement with summary CSV mj_ddg_site and mj_ddg_total
+     max_site_err = float(np.max(np.abs(np.round(out_site, 3) - df["mj_ddg_site"].values)))
+     max_tot_err = float(np.max(np.abs(np.round(out_total, 3) - df["mj_ddg_total"].values)))
+ 
+@@ -156,6 +151,7 @@
+         "mutation": df["mutation"],
+         "step": df["step"],
+         "y_exp": df["y_exp"],
++        "y_target": df["y_target"],
+         "s2": df["s2"],
+         "target_score": df["target_score"],
+         "reached": df["reached"],
+@@ -168,9 +164,9 @@
+ 
+ def main():
+     t0 = time.time()
+-    domains = [l.strip() for l in open(BASE / "inputs/domains.txt") if l.strip()]
++    domains = [l.strip() for l in open(SHUF_DIR / "inputs/domains.txt") if l.strip()]
+     n_workers = min(8, os.cpu_count() or 4)
+-    print(f"Scoring {len(domains)} AF2 domains across {n_workers} workers...")
++    print(f"Scoring {len(domains)} shuffled AF2 domains across {n_workers} workers...")
+ 
+     all_dfs = []
+     worst_site = 0.0
+@@ -186,7 +182,7 @@
+                 print(f"  [{i:2d}/{len(domains)}] {did}: rows={nrows}, pdbs={npdbs}, max|site_err|={es:.4f}, max|tot_err|={et:.4f} ({time.time()-t0:.1f}s)")
+ 
+     full = pd.concat(all_dfs, ignore_index=True)
+-    out_csv = OUT_DIR / "af2_mj_shell_all64.csv"
++    out_csv = RES_DIR / "af2_mj_shell_shuf640.csv"
+     full.to_csv(out_csv, index=False)
+     print(f"\nDONE in {time.time()-t0:.1f}s: wrote {out_csv} ({len(full):,} rows, {total_pdbs:,} PDBs parsed)")
+     print(f"Verification vs summary CSV (rounded 3 dec): max|mj_site - mj_ddg_site|={worst_site:.6f}, max|mj_total - mj_ddg_total|={worst_tot:.6f}")

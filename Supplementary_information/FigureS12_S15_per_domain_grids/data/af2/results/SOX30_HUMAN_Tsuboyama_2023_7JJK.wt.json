@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SOX30_HUMAN_Tsuboyama_2023_7JJK",
+  "pdb": "7JJK",
+  "L": 71,
+  "wt_edges": 118,
+  "wt_contact_sat_67": 0.975,
+  "wt_cb_d_mae": 0.755,
+  "best_step": 59,
+  "opt_loss": 0.0963,
+  "eval_loss": 0.096,
+  "plddt": 0.921,
+  "ptm": 0.765,
+  "time_s": 77.9
+}

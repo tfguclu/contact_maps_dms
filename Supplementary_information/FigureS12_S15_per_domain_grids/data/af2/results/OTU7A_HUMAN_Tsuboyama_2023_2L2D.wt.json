@@ -1,0 +1,14 @@
+{
+  "DMS_id": "OTU7A_HUMAN_Tsuboyama_2023_2L2D",
+  "pdb": "2L2D",
+  "L": 73,
+  "wt_edges": 116,
+  "wt_contact_sat_67": 0.853,
+  "wt_cb_d_mae": 3.168,
+  "best_step": 59,
+  "opt_loss": 0.6173,
+  "eval_loss": 0.6145,
+  "plddt": 0.714,
+  "ptm": 0.554,
+  "time_s": 76.3
+}

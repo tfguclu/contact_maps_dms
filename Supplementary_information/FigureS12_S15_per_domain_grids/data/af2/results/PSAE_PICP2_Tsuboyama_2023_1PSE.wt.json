@@ -1,0 +1,14 @@
+{
+  "DMS_id": "PSAE_PICP2_Tsuboyama_2023_1PSE",
+  "pdb": "1PSE",
+  "L": 69,
+  "wt_edges": 123,
+  "wt_contact_sat_67": 0.813,
+  "wt_cb_d_mae": 0.993,
+  "best_step": 59,
+  "opt_loss": 0.7393,
+  "eval_loss": 0.7389,
+  "plddt": 0.883,
+  "ptm": 0.75,
+  "time_s": 79.1
+}

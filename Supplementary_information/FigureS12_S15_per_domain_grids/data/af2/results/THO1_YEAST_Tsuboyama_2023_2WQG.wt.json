@@ -1,0 +1,14 @@
+{
+  "DMS_id": "THO1_YEAST_Tsuboyama_2023_2WQG",
+  "pdb": "2WQG",
+  "L": 51,
+  "wt_edges": 90,
+  "wt_contact_sat_67": 0.644,
+  "wt_cb_d_mae": 4.037,
+  "best_step": 50,
+  "opt_loss": 11.1867,
+  "eval_loss": 11.2181,
+  "plddt": 0.606,
+  "ptm": 0.278,
+  "time_s": 72.1
+}

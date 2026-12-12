@@ -1,0 +1,7 @@
+Edits,Method,"Local, all","Whole protein, all","Local, map reached","Whole protein, map reached"
+Mutated-position,AF2,68.7%,28.7%,89.3%,34.6%
+Mutated-position,MuMi,65.3%,33.1%,87.2%,37.3%
+First-shell,AF2,72.8%,29.2%,87.5%,33.1%
+First-shell,MuMi,69.3%,34.2%,84.6%,36.9%
+Mutated-position,Rigid network,42.0%,42.0%,59.7%,59.7%
+First-shell,Rigid network,42.0%,42.0%,52.5%,52.5%

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RBP1_HUMAN_Tsuboyama_2023_2KWH",
+  "pdb": "2KWH",
+  "L": 56,
+  "wt_edges": 105,
+  "wt_contact_sat_67": 0.905,
+  "wt_cb_d_mae": 1.023,
+  "best_step": 59,
+  "opt_loss": 0.3866,
+  "eval_loss": 0.3854,
+  "plddt": 0.862,
+  "ptm": 0.609,
+  "time_s": 72.9
+}

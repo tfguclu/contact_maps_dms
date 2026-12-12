@@ -1,0 +1,7 @@
+Setting,Rigid-network r,Mutated-position r (SD),Mutated-position MAE (kcal/mol),Within tolerance,Median spring cost,Median edits,Breaks / formations per mutant
+Cutoff 6.0 Å,0.388,0.865 (0.068),0.31,65.9%,4.51,3,0.94 / 3.32
+Cutoff 6.7 Å (main analysis),0.431,0.863 (0.066),0.30,65.8%,3.74,3,1.46 / 2.83
+Cutoff 7.5 Å,0.458,0.830 (0.071),0.33,62.7%,4.64,4,2.27 / 2.42
+Cutoff 8.0 Å,0.450,0.811 (0.071),0.35,60.8%,5.58,4,2.64 / 2.33
+Tolerance ±0.05 kcal/mol,0.431,0.863 (0.067),0.28,63.2%,5.06,4,1.56 / 3.06
+Tolerance ±0.2 kcal/mol,0.431,0.866 (0.061),0.34,70.4%,1.86,3,1.33 / 2.49

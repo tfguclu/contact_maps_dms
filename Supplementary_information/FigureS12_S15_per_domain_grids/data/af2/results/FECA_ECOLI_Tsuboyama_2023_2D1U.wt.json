@@ -1,0 +1,14 @@
+{
+  "DMS_id": "FECA_ECOLI_Tsuboyama_2023_2D1U",
+  "pdb": "2D1U",
+  "L": 104,
+  "wt_edges": 141,
+  "wt_contact_sat_67": 0.872,
+  "wt_cb_d_mae": 7.225,
+  "best_step": 59,
+  "opt_loss": 0.5093,
+  "eval_loss": 0.509,
+  "plddt": 0.767,
+  "ptm": 0.589,
+  "time_s": 81.3
+}

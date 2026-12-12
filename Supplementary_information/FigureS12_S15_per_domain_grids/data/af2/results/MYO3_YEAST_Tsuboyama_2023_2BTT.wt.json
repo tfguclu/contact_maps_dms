@@ -1,0 +1,14 @@
+{
+  "DMS_id": "MYO3_YEAST_Tsuboyama_2023_2BTT",
+  "pdb": "2BTT",
+  "L": 69,
+  "wt_edges": 132,
+  "wt_contact_sat_67": 0.939,
+  "wt_cb_d_mae": 0.912,
+  "best_step": 59,
+  "opt_loss": 0.0526,
+  "eval_loss": 0.0526,
+  "plddt": 0.96,
+  "ptm": 0.792,
+  "time_s": 78.7
+}

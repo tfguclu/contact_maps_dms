@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SBI_STAAM_Tsuboyama_2023_2JVG",
+  "pdb": "2JVG",
+  "L": 72,
+  "wt_edges": 111,
+  "wt_contact_sat_67": 0.901,
+  "wt_cb_d_mae": 1.642,
+  "best_step": 58,
+  "opt_loss": 0.1287,
+  "eval_loss": 0.1295,
+  "plddt": 0.902,
+  "ptm": 0.705,
+  "time_s": 76.6
+}

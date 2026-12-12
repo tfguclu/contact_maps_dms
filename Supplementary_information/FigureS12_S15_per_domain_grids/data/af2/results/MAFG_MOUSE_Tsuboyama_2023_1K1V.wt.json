@@ -1,0 +1,14 @@
+{
+  "DMS_id": "MAFG_MOUSE_Tsuboyama_2023_1K1V",
+  "pdb": "1K1V",
+  "L": 41,
+  "wt_edges": 65,
+  "wt_contact_sat_67": 0.892,
+  "wt_cb_d_mae": 0.635,
+  "best_step": 59,
+  "opt_loss": 0.1546,
+  "eval_loss": 0.1554,
+  "plddt": 0.922,
+  "ptm": 0.612,
+  "time_s": 70.5
+}

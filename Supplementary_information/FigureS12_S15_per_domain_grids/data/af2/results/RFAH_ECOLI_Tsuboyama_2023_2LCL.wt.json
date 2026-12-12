@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RFAH_ECOLI_Tsuboyama_2023_2LCL",
+  "pdb": "2LCL",
+  "L": 66,
+  "wt_edges": 96,
+  "wt_contact_sat_67": 0.875,
+  "wt_cb_d_mae": 1.678,
+  "best_step": 58,
+  "opt_loss": 0.3651,
+  "eval_loss": 0.3662,
+  "plddt": 0.823,
+  "ptm": 0.613,
+  "time_s": 78.5
+}

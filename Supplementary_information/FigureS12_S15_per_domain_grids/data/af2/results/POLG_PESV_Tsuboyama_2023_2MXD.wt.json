@@ -1,0 +1,14 @@
+{
+  "DMS_id": "POLG_PESV_Tsuboyama_2023_2MXD",
+  "pdb": "2MXD",
+  "L": 62,
+  "wt_edges": 102,
+  "wt_contact_sat_67": 0.931,
+  "wt_cb_d_mae": 1.039,
+  "best_step": 58,
+  "opt_loss": 0.4184,
+  "eval_loss": 0.4201,
+  "plddt": 0.836,
+  "ptm": 0.626,
+  "time_s": 71.2
+}

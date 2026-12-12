@@ -1,0 +1,8 @@
+Method / stage,Edits,ΔRSA,ΔHB,ΔSS,ΔlDDT
+Unrestrained MuMi,None,0.485 ± 0.057,0.392 ± 0.049,0.244 ± 0.055,0.409 ± 0.061
+Contact-guided AF2,Mutated-position,0.632 ± 0.078,0.570 ± 0.084,0.527 ± 0.094,0.651 ± 0.083
+Contact-guided AF2,First-shell,0.625 ± 0.081,0.556 ± 0.090,0.526 ± 0.098,0.656 ± 0.086
+"Restrained MuMi, under restraint",Mutated-position,0.626 ± 0.070,0.593 ± 0.091,0.533 ± 0.100,0.679 ± 0.090
+"Restrained MuMi, under restraint",First-shell,0.621 ± 0.073,0.575 ± 0.100,0.520 ± 0.108,0.679 ± 0.094
+"Restrained MuMi, after release",Mutated-position,0.576 ± 0.066,0.531 ± 0.083,0.449 ± 0.085,0.613 ± 0.086
+"Restrained MuMi, after release",First-shell,0.568 ± 0.067,0.506 ± 0.088,0.432 ± 0.089,0.607 ± 0.091

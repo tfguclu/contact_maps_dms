@@ -1,0 +1,14 @@
+{
+  "DMS_id": "UBR5_HUMAN_Tsuboyama_2023_1I2T",
+  "pdb": "1I2T",
+  "L": 61,
+  "wt_edges": 123,
+  "wt_contact_sat_67": 1.0,
+  "wt_cb_d_mae": 0.327,
+  "best_step": 59,
+  "opt_loss": 0.0192,
+  "eval_loss": 0.0192,
+  "plddt": 0.985,
+  "ptm": 0.84,
+  "time_s": 72.6
+}

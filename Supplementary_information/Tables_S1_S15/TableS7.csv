@@ -1,0 +1,12 @@
+"Readout (15,701 mutants)",MuMi mutated-position,MuMi first-shell,AF2 mutated-position,AF2 first-shell
+Fitted map within tolerance / fitted-map score r with ΔΔG,0.0% / 0.727,43.1% / 0.859,0.0% / 0.727,43.1% / 0.859
+Newly satisfied edits (pooled),66.2%,72.5%,94.1%,94.2%
+Off-target changes from control (median),25.0,22.0 (≤ in 56/64 domains),56.0 (mean 59.9),52.0 (mean 56.7)
+Cα RMSD from control (median),0.683 Å,0.664 Å,3.07 Å,3.03 Å
+"Strain (median, kcal/mol)",160.9,153.4 (< in 42/64 domains),—,—
+Still satisfied after release (mean per mutant),18.5%,20.5%,—,—
+"Local-score transfer error, MAE (r)*",0.421 (0.844),0.435 (0.859),0.343 (0.866),0.340 (0.858)
+"Whole-protein transfer error, MAE (r)",1.032 (0.625),0.928 (0.628),1.491 (0.467),1.468 (0.552)
+Mutated-position score r with ΔΔG,0.532,0.503 (18/64 domains),0.575,0.505 (10/64 domains)
+Local-score r with ΔΔG,0.524,0.661 (62/64 domains),0.557,0.678 (63/64 domains)
+Whole-protein-score r with ΔΔG,0.455,0.552 (60/64 domains),0.368,0.438 (51/64 domains)

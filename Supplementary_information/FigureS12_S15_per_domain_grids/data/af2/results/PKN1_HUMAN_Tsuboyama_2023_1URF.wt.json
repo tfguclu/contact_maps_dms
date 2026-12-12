@@ -1,0 +1,14 @@
+{
+  "DMS_id": "PKN1_HUMAN_Tsuboyama_2023_1URF",
+  "pdb": "1URF",
+  "L": 81,
+  "wt_edges": 143,
+  "wt_contact_sat_67": 0.867,
+  "wt_cb_d_mae": 1.2,
+  "best_step": 48,
+  "opt_loss": 1.1008,
+  "eval_loss": 1.0532,
+  "plddt": 0.85,
+  "ptm": 0.69,
+  "time_s": 77.4
+}

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "YNZC_BACSU_Tsuboyama_2023_2JVD",
+  "pdb": "2JVD",
+  "L": 48,
+  "wt_edges": 86,
+  "wt_contact_sat_67": 0.849,
+  "wt_cb_d_mae": 1.147,
+  "best_step": 59,
+  "opt_loss": 0.3929,
+  "eval_loss": 0.3895,
+  "plddt": 0.904,
+  "ptm": 0.622,
+  "time_s": 71.9
+}

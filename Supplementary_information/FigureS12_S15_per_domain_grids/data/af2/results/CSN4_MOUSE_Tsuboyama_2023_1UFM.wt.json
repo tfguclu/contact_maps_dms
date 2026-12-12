@@ -1,0 +1,14 @@
+{
+  "DMS_id": "CSN4_MOUSE_Tsuboyama_2023_1UFM",
+  "pdb": "1UFM",
+  "L": 84,
+  "wt_edges": 153,
+  "wt_contact_sat_67": 0.889,
+  "wt_cb_d_mae": 1.122,
+  "best_step": 59,
+  "opt_loss": 0.3921,
+  "eval_loss": 0.3904,
+  "plddt": 0.75,
+  "ptm": 0.599,
+  "time_s": 77.1
+}

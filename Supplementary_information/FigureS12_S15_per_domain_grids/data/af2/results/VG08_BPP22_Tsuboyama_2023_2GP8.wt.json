@@ -1,0 +1,14 @@
+{
+  "DMS_id": "VG08_BPP22_Tsuboyama_2023_2GP8",
+  "pdb": "2GP8",
+  "L": 40,
+  "wt_edges": 69,
+  "wt_contact_sat_67": 0.913,
+  "wt_cb_d_mae": 0.924,
+  "best_step": 59,
+  "opt_loss": 0.293,
+  "eval_loss": 0.2912,
+  "plddt": 0.79,
+  "ptm": 0.454,
+  "time_s": 70.4
+}

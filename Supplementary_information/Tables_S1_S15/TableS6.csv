@@ -1,0 +1,16 @@
+Method / stage,Condition,Edit satisfaction (6.7 Å),"Cα RMSD from input (own control), Å",Off-target changes from input (own control),"Mutated-position score, pooled r","Local score, pooled r (domain median)","Targeted score, pooled r (domain median)","Whole-protein score, pooled r (domain median)","MAE, whole-protein / local (kcal/mol)"
+Rigid input structure,Rigid network,—,0.000 (—),0.0 (—),0.575,0.575 (0.594),0.575 (0.594),0.575 (0.594),1.62 / 1.62
+Contact-guided AF2,Mutated-position,89.8%,1.667 (1.700),37.0 (37.5),0.787,0.797 (0.779),0.787 (0.786),0.531 (0.579),2.00 / 0.89
+Contact-guided AF2,First-shell,93.1%,1.538 (1.590),33.0 (32.0),0.742,0.830 (0.832),0.866 (0.883),0.638 (0.748),1.54 / 0.73
+"MuMi, under restraint",Free control,—,0.236 (0.000),10.0 (0.0),0.567,0.575 (0.611),0.567 (0.593),0.502 (0.582),1.82 / 1.57
+"MuMi, under restraint",WT-map control,—,0.232 (0.030),10.0 (1.0),0.568,0.576 (0.611),0.568 (0.593),0.501 (0.580),1.83 / 1.57
+"MuMi, under restraint",Mutated-position,60.1%,0.515 (0.497),20.0 (15.5),0.728,0.743 (0.766),0.728 (0.752),0.600 (0.696),1.53 / 1.11
+"MuMi, under restraint",First-shell,64.8%,0.484 (0.455),18.5 (14.0),0.717,0.807 (0.804),0.834 (0.837),0.732 (0.784),1.15 / 0.93
+"MuMi, under restraint",Mutated-position (shuffled),71.9%,0.420 (0.371),16.0 (10.0),0.490,0.517 (0.558),0.490 (0.486),0.257 (0.232),1.86 / 1.53
+"MuMi, under restraint",First-shell (shuffled),75.4%,0.378 (0.286),14.5 (7.0),0.482,0.385 (0.294),0.374 (0.288),0.197 (0.211),1.80 / 1.60
+"MuMi, after release",Free control,—,0.300 (0.000),11.0 (0.0),0.569,0.563 (0.586),0.569 (0.596),0.471 (0.548),1.77 / 1.58
+"MuMi, after release",WT-map control,—,0.312 (0.077),12.0 (2.0),0.568,0.565 (0.583),0.568 (0.593),0.474 (0.611),1.76 / 1.57
+"MuMi, after release",Mutated-position,13.0%,0.452 (0.314),16.0 (10.0),0.598,0.616 (0.607),0.598 (0.610),0.590 (0.697),1.59 / 1.51
+"MuMi, after release",First-shell,11.5%,0.430 (0.262),14.0 (8.0),0.603,0.631 (0.611),0.654 (0.635),0.610 (0.712),1.49 / 1.49
+"MuMi, after release",Mutated-position (shuffled),13.9%,0.413 (0.235),14.0 (7.5),0.563,0.569 (0.601),0.563 (0.578),0.459 (0.511),1.74 / 1.59
+"MuMi, after release",First-shell (shuffled),17.8%,0.402 (0.218),13.5 (6.0),0.567,0.576 (0.579),0.574 (0.604),0.423 (0.524),1.76 / 1.57

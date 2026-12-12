@@ -1,0 +1,14 @@
+{
+  "DMS_id": "EPHB2_HUMAN_Tsuboyama_2023_1F0M",
+  "pdb": "1F0M",
+  "L": 71,
+  "wt_edges": 142,
+  "wt_contact_sat_67": 0.958,
+  "wt_cb_d_mae": 0.386,
+  "best_step": 59,
+  "opt_loss": 0.0806,
+  "eval_loss": 0.0806,
+  "plddt": 0.93,
+  "ptm": 0.808,
+  "time_s": 75.9
+}

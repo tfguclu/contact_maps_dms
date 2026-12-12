@@ -1,0 +1,8 @@
+Method / stage,Edits,Fitted slopes (incl. / excl.),Mutated position included: Pearson r (range),Mutated position excluded: Pearson r (range),Domains above unrestrained MuMi (incl. / excl.),"Per-domain grids, Supporting Information 2 (incl. / excl.)"
+Unrestrained MuMi,None,222 / 223,0.687 ± 0.041 (0.58–0.77),0.696 ± 0.033 (0.60–0.77),—,Figure S18 / S25
+Contact-guided AF2,Mutated-position,262 / 264,0.799 ± 0.053 (0.64–0.87),0.822 ± 0.047 (0.71–0.89),64 / 64,Figure S19 / S26
+Contact-guided AF2,First-shell,261 / 263,0.802 ± 0.056 (0.64–0.89),0.820 ± 0.051 (0.71–0.90),64 / 64,Figure S20 / S27
+"Restrained MuMi, under restraint",Mutated-position,243 / 245,0.797 ± 0.051 (0.65–0.89),0.797 ± 0.053 (0.66–0.89),64 / 62,Figure S21 / S28
+"Restrained MuMi, under restraint",First-shell,244 / 244,0.807 ± 0.055 (0.64–0.89),0.804 ± 0.058 (0.64–0.90),63 / 61,Figure S22 / S29
+"Restrained MuMi, after release",Mutated-position,240 / 243,0.765 ± 0.050 (0.61–0.85),0.769 ± 0.049 (0.66–0.85),63 / 61,Figure S23 / S30
+"Restrained MuMi, after release",First-shell,241 / 243,0.767 ± 0.050 (0.61–0.85),0.766 ± 0.052 (0.64–0.86),62 / 61,Figure S24 / S31

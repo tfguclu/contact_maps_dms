@@ -1,0 +1,14 @@
+{
+  "DMS_id": "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+  "pdb": "4G3O",
+  "L": 53,
+  "wt_edges": 105,
+  "wt_contact_sat_67": 0.962,
+  "wt_cb_d_mae": 0.377,
+  "best_step": 59,
+  "opt_loss": 0.0356,
+  "eval_loss": 0.0355,
+  "plddt": 0.972,
+  "ptm": 0.778,
+  "time_s": 72.0
+}

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SAV1_MOUSE_Tsuboyama_2023_2YSB",
+  "pdb": "2YSB",
+  "L": 49,
+  "wt_edges": 60,
+  "wt_contact_sat_67": 0.917,
+  "wt_cb_d_mae": 1.391,
+  "best_step": 59,
+  "opt_loss": 0.2417,
+  "eval_loss": 0.242,
+  "plddt": 0.783,
+  "ptm": 0.556,
+  "time_s": 74.1
+}

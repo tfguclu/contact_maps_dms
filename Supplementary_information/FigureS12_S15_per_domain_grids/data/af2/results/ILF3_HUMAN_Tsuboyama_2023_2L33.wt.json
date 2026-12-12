@@ -1,0 +1,14 @@
+{
+  "DMS_id": "ILF3_HUMAN_Tsuboyama_2023_2L33",
+  "pdb": "2L33",
+  "L": 91,
+  "wt_edges": 155,
+  "wt_contact_sat_67": 0.923,
+  "wt_cb_d_mae": 1.997,
+  "best_step": 59,
+  "opt_loss": 0.1175,
+  "eval_loss": 0.1175,
+  "plddt": 0.891,
+  "ptm": 0.754,
+  "time_s": 79.5
+}

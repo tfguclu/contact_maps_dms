@@ -1,0 +1,14 @@
+{
+  "DMS_id": "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+  "pdb": "3DKM",
+  "L": 79,
+  "wt_edges": 156,
+  "wt_contact_sat_67": 0.917,
+  "wt_cb_d_mae": 0.497,
+  "best_step": 59,
+  "opt_loss": 0.1571,
+  "eval_loss": 0.1572,
+  "plddt": 0.912,
+  "ptm": 0.787,
+  "time_s": 75.9
+}

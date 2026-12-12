@@ -1,0 +1,6 @@
+AF2 steering method,"Real, newly satisfied","Shuffled, newly satisfied","Median off-target changes, real / shuffled","Median Cα RMSD from control, real / shuffled (Å)","Median pLDDT, real / shuffled","Real MAE from target, mutated-position / whole-protein (kcal/mol)"
+Hard one-hot distance template,0.5% (1/188),1.5% (2/132),0.0 / 0.0,0.01 / 0.01,0.917 / 0.917,1.05 / 1.09
+Hard template with coordinates,0.0% (0/185),0.8% (1/130),0.0 / 0.0,0.01 / 0.01,0.913 / 0.914,0.99 / 0.99
+Optimised template distogram,4.8% (9/187),5.4% (7/130),7.0 / 7.5,0.37 / 0.38,0.901 / 0.897,1.06 / 1.60
+Best of 32 dropout seeds,9.6% (18/188),4.5% (6/132),2.0 / 2.0,0.19 / 0.14,0.914 / 0.915,1.00 / 1.28
+Evoformer pair bias,91.7% (177/193),93.4% (127/136),37.0 / 19.0,1.42 / 0.92,0.768 / 0.950,0.64 / 2.12

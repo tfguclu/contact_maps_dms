@@ -1,0 +1,31 @@
+# Text relabelling applied by ms_style.py at save time (MS_RELABEL): whole-text matches (EXACT), then substrings (SUB).
+EXACT = {
+    'Unconstrained MuMi (Step 5a) per-domain r': 'Unrestrained MuMi per-domain r',
+    'Constrained MuMi or rigid Step 2 per-domain r': 'Restrained MuMi or rigid network per-domain r',
+}
+SUB = [
+    ('Step 5a site vs. Step 2', 'Unrestrained mut-pos score vs. rigid network'),
+    ('min2 Step 4a:', 'After release, first-shell:'),
+    ('min1 Step 4a:', 'Under restraint, first-shell:'),
+    ('Site-only map\nsite edits, K = 200', 'Mut-pos edits\nmut-pos only, K = 200'),
+    ('First-shell map\nsite + first shell, K = 200', 'First-shell edits\nmut-pos + first shell, K = 200'),
+    ('site-only maps', 'mut-pos edits'),
+    ('Site-only map', 'Mut-pos edits'),
+    ('site-only map', 'mut-pos edits'),
+    ('first-shell maps', 'first-shell edits'),
+    ('First-shell map', 'First-shell edits'),
+    ('first-shell map', 'first-shell edits'),
+    ('Site-only fit', 'Mut-pos fit'),
+    ('Site-only', 'Mut-pos'),
+    ('site-only', 'mut-pos'),
+    ('site included', 'mut-pos included'),
+    ('site excluded', 'mut-pos excluded'),
+    ('Unrestrained site vs.', 'Unrestrained mut-pos score vs.'),
+    ('ΔΔG', 'ΔΔ$G$'),
+    ('Cα', 'C$_{\\alpha}$'),
+    ('Cβ', 'C$_{\\beta}$'),
+    ('Pearson r', 'Pearson $r$'),
+    ('Per-domain r ', 'Per-domain $r$ '),
+    ('first-shell r,', 'first-shell $r$,'),
+    ('r×100', '$r$×100'),
+]

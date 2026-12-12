@@ -1,0 +1,14 @@
+{
+  "DMS_id": "HCP_LAMBD_Tsuboyama_2023_2L6Q",
+  "pdb": "2L6Q",
+  "L": 62,
+  "wt_edges": 84,
+  "wt_contact_sat_67": 0.857,
+  "wt_cb_d_mae": 1.319,
+  "best_step": 59,
+  "opt_loss": 0.7136,
+  "eval_loss": 0.7125,
+  "plddt": 0.878,
+  "ptm": 0.682,
+  "time_s": 71.3
+}

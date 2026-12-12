@@ -1,0 +1,14 @@
+{
+  "DMS_id": "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+  "pdb": "5JRT",
+  "L": 64,
+  "wt_edges": 120,
+  "wt_contact_sat_67": 0.942,
+  "wt_cb_d_mae": 0.587,
+  "best_step": 59,
+  "opt_loss": 0.0953,
+  "eval_loss": 0.0956,
+  "plddt": 0.967,
+  "ptm": 0.818,
+  "time_s": 72.9
+}

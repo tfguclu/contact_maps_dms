@@ -1,0 +1,30 @@
+# Text relabelling applied by ms_style.py at save time (MS_RELABEL): whole-text matches (EXACT), then substrings (SUB).
+EXACT = {
+}
+SUB = [
+    ('Panel: PDB · Step 3 share within tolerance;  inset: r (Step 2) → r (Step 3)', 'Panel: PDB · mut-pos share within tolerance;  inset: r (rigid network) → r (mut-pos)'),
+    ('Step 2, rigid network', 'Rigid network'),
+    ('Step 2, fitted matrix on rigid network', 'Rigid network, fitted matrix'),
+    ('Step 3, site-only fit', 'Mut-pos fit'),
+    ('Site-only map\nsite edits, K = 200', 'Mut-pos edits\nmut-pos only, K = 200'),
+    ('First-shell map\nsite + first shell, K = 200', 'First-shell edits\nmut-pos + first shell, K = 200'),
+    ('site-only maps', 'mut-pos edits'),
+    ('Site-only map', 'Mut-pos edits'),
+    ('site-only map', 'mut-pos edits'),
+    ('first-shell maps', 'first-shell edits'),
+    ('First-shell map', 'First-shell edits'),
+    ('first-shell map', 'first-shell edits'),
+    ('Site-only fit', 'Mut-pos fit'),
+    ('Site-only', 'Mut-pos'),
+    ('site-only', 'mut-pos'),
+    ('site included', 'mut-pos included'),
+    ('site excluded', 'mut-pos excluded'),
+    ('Unrestrained site vs.', 'Unrestrained mut-pos score vs.'),
+    ('ΔΔG', 'ΔΔ$G$'),
+    ('Cα', 'C$_{\\alpha}$'),
+    ('Cβ', 'C$_{\\beta}$'),
+    ('Pearson r', 'Pearson $r$'),
+    ('Per-domain r ', 'Per-domain $r$ '),
+    ('first-shell r,', 'first-shell $r$,'),
+    ('r×100', '$r$×100'),
+]

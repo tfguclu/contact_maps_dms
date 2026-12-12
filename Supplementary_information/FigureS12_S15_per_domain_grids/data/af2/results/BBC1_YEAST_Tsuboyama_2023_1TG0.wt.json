@@ -1,0 +1,14 @@
+{
+  "DMS_id": "BBC1_YEAST_Tsuboyama_2023_1TG0",
+  "pdb": "1TG0",
+  "L": 66,
+  "wt_edges": 123,
+  "wt_contact_sat_67": 1.0,
+  "wt_cb_d_mae": 0.456,
+  "best_step": 59,
+  "opt_loss": 0.0209,
+  "eval_loss": 0.0209,
+  "plddt": 0.984,
+  "ptm": 0.845,
+  "time_s": 76.7
+}

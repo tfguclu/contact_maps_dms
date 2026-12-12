@@ -1,0 +1,14 @@
+{
+  "DMS_id": "YAIA_ECOLI_Tsuboyama_2023_2KVT",
+  "pdb": "2KVT",
+  "L": 71,
+  "wt_edges": 100,
+  "wt_contact_sat_67": 0.93,
+  "wt_cb_d_mae": 2.302,
+  "best_step": 59,
+  "opt_loss": 0.128,
+  "eval_loss": 0.1282,
+  "plddt": 0.885,
+  "ptm": 0.655,
+  "time_s": 76.9
+}

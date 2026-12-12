@@ -1,0 +1,14 @@
+{
+  "DMS_id": "MBD11_ARATH_Tsuboyama_2023_6ACV",
+  "pdb": "6ACV",
+  "L": 95,
+  "wt_edges": 108,
+  "wt_contact_sat_67": 0.815,
+  "wt_cb_d_mae": 4.552,
+  "best_step": 59,
+  "opt_loss": 2.0973,
+  "eval_loss": 2.0996,
+  "plddt": 0.695,
+  "ptm": 0.481,
+  "time_s": 80.4
+}

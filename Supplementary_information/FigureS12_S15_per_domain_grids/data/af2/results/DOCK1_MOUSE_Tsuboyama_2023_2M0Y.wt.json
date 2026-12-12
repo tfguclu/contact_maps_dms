@@ -1,0 +1,14 @@
+{
+  "DMS_id": "DOCK1_MOUSE_Tsuboyama_2023_2M0Y",
+  "pdb": "2M0Y",
+  "L": 74,
+  "wt_edges": 112,
+  "wt_contact_sat_67": 0.83,
+  "wt_cb_d_mae": 1.428,
+  "best_step": 59,
+  "opt_loss": 0.2396,
+  "eval_loss": 0.2403,
+  "plddt": 0.874,
+  "ptm": 0.715,
+  "time_s": 76.1
+}

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+  "pdb": "1V1C",
+  "L": 68,
+  "wt_edges": 96,
+  "wt_contact_sat_67": 0.927,
+  "wt_cb_d_mae": 0.677,
+  "best_step": 59,
+  "opt_loss": 0.0447,
+  "eval_loss": 0.0447,
+  "plddt": 0.97,
+  "ptm": 0.811,
+  "time_s": 75.6
+}

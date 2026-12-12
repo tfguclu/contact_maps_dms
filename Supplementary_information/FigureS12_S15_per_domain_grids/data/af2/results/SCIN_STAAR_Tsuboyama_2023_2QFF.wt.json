@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SCIN_STAAR_Tsuboyama_2023_2QFF",
+  "pdb": "2QFF",
+  "L": 74,
+  "wt_edges": 166,
+  "wt_contact_sat_67": 0.958,
+  "wt_cb_d_mae": 0.333,
+  "best_step": 59,
+  "opt_loss": 0.038,
+  "eval_loss": 0.0379,
+  "plddt": 0.972,
+  "ptm": 0.825,
+  "time_s": 76.0
+}

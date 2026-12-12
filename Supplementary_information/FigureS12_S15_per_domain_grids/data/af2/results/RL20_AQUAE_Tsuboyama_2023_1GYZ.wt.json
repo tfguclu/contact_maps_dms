@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+  "pdb": "1GYZ",
+  "L": 60,
+  "wt_edges": 118,
+  "wt_contact_sat_67": 0.898,
+  "wt_cb_d_mae": 0.749,
+  "best_step": 42,
+  "opt_loss": 0.368,
+  "eval_loss": 0.3679,
+  "plddt": 0.935,
+  "ptm": 0.761,
+  "time_s": 69.6
+}

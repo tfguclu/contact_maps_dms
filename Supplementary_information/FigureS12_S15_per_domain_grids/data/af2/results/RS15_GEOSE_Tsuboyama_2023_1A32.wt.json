@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RS15_GEOSE_Tsuboyama_2023_1A32",
+  "pdb": "1A32",
+  "L": 85,
+  "wt_edges": 155,
+  "wt_contact_sat_67": 0.942,
+  "wt_cb_d_mae": 5.115,
+  "best_step": 59,
+  "opt_loss": 0.1337,
+  "eval_loss": 0.1336,
+  "plddt": 0.92,
+  "ptm": 0.801,
+  "time_s": 76.7
+}

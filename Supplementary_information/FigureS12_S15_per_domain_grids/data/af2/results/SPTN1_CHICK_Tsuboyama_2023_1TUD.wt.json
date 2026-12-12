@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SPTN1_CHICK_Tsuboyama_2023_1TUD",
+  "pdb": "1TUD",
+  "L": 60,
+  "wt_edges": 106,
+  "wt_contact_sat_67": 0.972,
+  "wt_cb_d_mae": 0.501,
+  "best_step": 59,
+  "opt_loss": 0.0397,
+  "eval_loss": 0.0397,
+  "plddt": 0.968,
+  "ptm": 0.806,
+  "time_s": 72.9
+}

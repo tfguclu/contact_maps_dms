@@ -1,0 +1,14 @@
+{
+  "DMS_id": "RPC1_BP434_Tsuboyama_2023_1R69",
+  "pdb": "1R69",
+  "L": 63,
+  "wt_edges": 124,
+  "wt_contact_sat_67": 0.984,
+  "wt_cb_d_mae": 0.354,
+  "best_step": 59,
+  "opt_loss": 0.0285,
+  "eval_loss": 0.0285,
+  "plddt": 0.978,
+  "ptm": 0.835,
+  "time_s": 73.4
+}

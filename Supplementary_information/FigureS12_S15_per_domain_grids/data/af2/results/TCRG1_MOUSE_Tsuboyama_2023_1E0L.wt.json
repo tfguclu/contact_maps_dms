@@ -1,0 +1,14 @@
+{
+  "DMS_id": "TCRG1_MOUSE_Tsuboyama_2023_1E0L",
+  "pdb": "1E0L",
+  "L": 37,
+  "wt_edges": 51,
+  "wt_contact_sat_67": 0.863,
+  "wt_cb_d_mae": 1.278,
+  "best_step": 59,
+  "opt_loss": 0.3652,
+  "eval_loss": 0.3644,
+  "plddt": 0.767,
+  "ptm": 0.438,
+  "time_s": 69.6
+}

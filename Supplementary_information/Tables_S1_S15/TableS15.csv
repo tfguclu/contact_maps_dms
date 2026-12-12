@@ -1,0 +1,21 @@
+Model,Median Pearson r,Median Spearman ρ,Domains above the rigid network
+Rigid MJ contact network (this work),0.431,0.349,—
+Site-independent (alignment),0.244,0.273,6 / 64
+EVmutation (alignment),0.341,0.330,15 / 64
+"EVE (alignment, variational autoencoder)",0.454,0.423,32 / 64
+ESM-1v (sequence language model),0.468,0.428,34 / 64
+GEMME (alignment),0.515,0.460,37 / 64
+ProteinMPNN (inverse folding),0.552,0.581,51 / 64
+"ESM2, 650M (sequence language model)",0.574,0.539,41 / 64
+"SaProt, 650M (structure-aware language model)",0.621,0.600,50 / 64
+ESM-IF1 (inverse folding),0.672,0.652,60 / 64
+ESM3 open (multimodal language model),0.685,0.668,60 / 64
+VenusREM (structure-aware language model with alignment retrieval),0.697,0.664,62 / 64
+ProSST-2048 (structure-aware language model),0.716,0.662,62 / 64
+"*Structure models of this study, without the measurement*",,,
+Unrestrained MuMi,0.342,0.276,1 / 64
+MuMi free control (under restraint),0.359,0.294,6 / 64
+"*Structure models of this study, contact-guided by fitted first-shell edits (in-sample)*",,,
+Contact-guided AF2 (pair bias),0.428,0.401,32 / 64
+"Restrained MuMi, after release",0.479,0.408,36 / 64
+"Restrained MuMi, under restraint",0.642,0.599,59 / 64

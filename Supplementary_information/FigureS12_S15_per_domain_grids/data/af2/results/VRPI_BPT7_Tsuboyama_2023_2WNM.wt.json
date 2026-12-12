@@ -1,0 +1,14 @@
+{
+  "DMS_id": "VRPI_BPT7_Tsuboyama_2023_2WNM",
+  "pdb": "2WNM",
+  "L": 59,
+  "wt_edges": 113,
+  "wt_contact_sat_67": 0.858,
+  "wt_cb_d_mae": 0.829,
+  "best_step": 49,
+  "opt_loss": 0.9584,
+  "eval_loss": 0.9624,
+  "plddt": 0.808,
+  "ptm": 0.642,
+  "time_s": 73.6
+}

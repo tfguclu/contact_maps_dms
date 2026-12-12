@@ -1,0 +1,14 @@
+{
+  "DMS_id": "ISDH_STAAW_Tsuboyama_2023_2LHR",
+  "pdb": "2LHR",
+  "L": 78,
+  "wt_edges": 135,
+  "wt_contact_sat_67": 0.926,
+  "wt_cb_d_mae": 1.723,
+  "best_step": 59,
+  "opt_loss": 0.1348,
+  "eval_loss": 0.1343,
+  "plddt": 0.939,
+  "ptm": 0.764,
+  "time_s": 77.9
+}

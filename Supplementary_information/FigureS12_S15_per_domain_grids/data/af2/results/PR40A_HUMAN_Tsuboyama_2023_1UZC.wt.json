@@ -1,0 +1,14 @@
+{
+  "DMS_id": "PR40A_HUMAN_Tsuboyama_2023_1UZC",
+  "pdb": "1UZC",
+  "L": 69,
+  "wt_edges": 131,
+  "wt_contact_sat_67": 0.954,
+  "wt_cb_d_mae": 0.601,
+  "best_step": 59,
+  "opt_loss": 0.1231,
+  "eval_loss": 0.1232,
+  "plddt": 0.887,
+  "ptm": 0.689,
+  "time_s": 79.0
+}

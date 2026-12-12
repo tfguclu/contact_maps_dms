@@ -1,0 +1,12 @@
+Method / stage,Condition,Newly satisfied (pooled),Still satisfied after release (mean / pooled),Off-target changes from control (median),"Cα RMSD from input / control (median, Å)","Strain (median, kcal/mol)","Local score* domain r (MAE) | within 0.1, all / reached","Whole-protein score domain r (MAE) | within 0.1, all / reached"
+Rigid input structure,Rigid network,—,—,0,0.00 / —,—,0.431 (0.89) | 10.2% / 13.4%,0.431 (0.89) | 10.2% / 13.4%
+Unrestrained MuMi,No restraints,—,—,17 (from minimised WT),— / 0.81,—,0.431 (—) | —,0.342 (—) | —
+"MuMi, under restraint",Free control,—,—,0 (reference),0.301 / 0.000,−0.31,0.441 (0.87) | 10.1% / 13.2%,0.359 (1.00) | 5.8% / 6.6%
+"MuMi, under restraint",WT-map control,—,—,1.0,0.297 / 0.044,0.00,0.442 (0.87) | 10.0% / 13.2%,0.374 (1.00) | 5.9% / 6.7%
+Contact-guided AF2,Mutated-position,96.4%,—,31.0,— / 2.253,—,0.728 (0.49) | 35.7% / 53.1%,0.400 (1.26) | 6.4% / 7.8%
+Contact-guided AF2,First-shell,96.3%,—,31.0,— / 2.245,—,0.780 (0.43) | 38.2% / 50.2%,0.428 (1.19) | 6.5% / 7.5%
+"MuMi, under restraint",Mutated-position,74.7%,—,9.0,0.408 / 0.273,26.31,0.716 (0.52) | 34.9% / 52.4%,0.605 (0.91) | 6.8% / 7.5%
+"MuMi, under restraint",First-shell,77.2%,—,9.0,0.408 / 0.273,26.89,0.772 (0.46) | 37.0% / 48.6%,0.642 (0.85) | 6.9% / 7.5%
+"MuMi, after release",Free control,—,—,0 (reference),0.463 / 0.000,−0.01,0.440 (0.86) | 10.2% / 13.4%,0.345 (1.06) | 5.4% / 6.0%
+"MuMi, after release",Mutated-position,12.4%,16.7% / 17.5%,8.0,0.564 / 0.273,3.45,0.491 (0.81) | 12.2% / 18.5%,0.473 (1.06) | 5.6% / 6.3%
+"MuMi, after release",First-shell,13.9%,17.3% / 18.9%,8.0,0.564 / 0.273,3.36,0.501 (0.80) | 12.2% / 16.1%,0.479 (1.04) | 5.7% / 6.1%

@@ -1,0 +1,14 @@
+{
+  "DMS_id": "SR43C_ARATH_Tsuboyama_2023_2N88",
+  "pdb": "2N88",
+  "L": 58,
+  "wt_edges": 99,
+  "wt_contact_sat_67": 0.828,
+  "wt_cb_d_mae": 0.876,
+  "best_step": 59,
+  "opt_loss": 0.2214,
+  "eval_loss": 0.2228,
+  "plddt": 0.878,
+  "ptm": 0.657,
+  "time_s": 70.5
+}

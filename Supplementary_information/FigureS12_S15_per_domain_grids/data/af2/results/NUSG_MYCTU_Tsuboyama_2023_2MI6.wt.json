@@ -1,0 +1,14 @@
+{
+  "DMS_id": "NUSG_MYCTU_Tsuboyama_2023_2MI6",
+  "pdb": "2MI6",
+  "L": 62,
+  "wt_edges": 106,
+  "wt_contact_sat_67": 0.953,
+  "wt_cb_d_mae": 1.138,
+  "best_step": 59,
+  "opt_loss": 0.0478,
+  "eval_loss": 0.0478,
+  "plddt": 0.964,
+  "ptm": 0.792,
+  "time_s": 72.7
+}

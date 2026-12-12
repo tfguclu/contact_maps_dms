@@ -1,0 +1,5 @@
+First-shell fit,Mutants,Readout,Rigid network,AF2,Restrained MuMi
+No edit requested,"6,698",Within ±0.1 / ±0.5 kcal/mol,100% / 100%,15.6% / 54.6%,8.2% / 39.7%
+No edit requested,"6,698","MAE, kcal/mol",0.05 (0.05),0.52 (0.67),0.58 (0.72)
+At least one edit requested,"43,405",Within ±0.1 / ±0.5 kcal/mol,0% / 45.2%,6.2% / 29.8%,7.4% / 36.5%
+At least one edit requested,"43,405","MAE, kcal/mol",0.76 (0.76),1.12 (1.27),0.82 (0.86)

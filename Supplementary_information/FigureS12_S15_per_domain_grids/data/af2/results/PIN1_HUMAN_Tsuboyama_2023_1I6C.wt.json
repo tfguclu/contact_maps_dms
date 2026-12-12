@@ -1,0 +1,14 @@
+{
+  "DMS_id": "PIN1_HUMAN_Tsuboyama_2023_1I6C",
+  "pdb": "1I6C",
+  "L": 39,
+  "wt_edges": 47,
+  "wt_contact_sat_67": 0.766,
+  "wt_cb_d_mae": 1.685,
+  "best_step": 59,
+  "opt_loss": 1.9266,
+  "eval_loss": 1.9242,
+  "plddt": 0.731,
+  "ptm": 0.406,
+  "time_s": 70.4
+}

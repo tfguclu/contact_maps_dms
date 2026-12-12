@@ -1,0 +1,14 @@
+{
+  "DMS_id": "CATR_CHLRE_Tsuboyama_2023_2AMI",
+  "pdb": "2AMI",
+  "L": 76,
+  "wt_edges": 143,
+  "wt_contact_sat_67": 0.958,
+  "wt_cb_d_mae": 0.702,
+  "best_step": 59,
+  "opt_loss": 0.0679,
+  "eval_loss": 0.0679,
+  "plddt": 0.944,
+  "ptm": 0.797,
+  "time_s": 76.8
+}

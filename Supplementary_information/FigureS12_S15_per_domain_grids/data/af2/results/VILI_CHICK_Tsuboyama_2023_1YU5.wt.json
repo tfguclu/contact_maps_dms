@@ -1,0 +1,14 @@
+{
+  "DMS_id": "VILI_CHICK_Tsuboyama_2023_1YU5",
+  "pdb": "1YU5",
+  "L": 67,
+  "wt_edges": 108,
+  "wt_contact_sat_67": 0.981,
+  "wt_cb_d_mae": 0.424,
+  "best_step": 59,
+  "opt_loss": 0.0466,
+  "eval_loss": 0.0465,
+  "plddt": 0.961,
+  "ptm": 0.801,
+  "time_s": 77.6
+}
