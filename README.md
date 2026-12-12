@@ -7,7 +7,7 @@ Code and data behind the figures of
 The measured ΔΔG values are those of Tsuboyama et al. (*Nature* 620, 434–444, 2023; doi:10.1038/s41586-023-06328-6) as distributed
 in ProteinGym (https://proteingym.org), for 65,887 single substitutions in 64 domains. The 3D models (contact-guided AlphaFold2,
 restrained and unrestrained MuMi), the full result tables and the per-residue descriptor tables are on Zenodo:
-**https://doi.org/10.5281/zenodo.XXXXXXX** (contents in `ZENODO.md`).
+**https://doi.org/10.5281/zenodo.25122047** (contents in `ZENODO.md`).
 
 ## Layout
 

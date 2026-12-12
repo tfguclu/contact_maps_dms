@@ -1,6 +1,6 @@
 # Zenodo deposit
 
-Files too large for GitHub, deposited at **https://doi.org/10.5281/zenodo.XXXXXXX** (13 files, 13.1 GB, none larger than 1.6 GB). The folder names inside
+Files too large for GitHub, deposited at **https://doi.org/10.5281/zenodo.25122047** (13 files, 13.1 GB, none larger than 1.6 GB). The folder names inside
 each archive are those the `Pipeline/` scripts expect.
 
 | File | Size | Content | Written by |
